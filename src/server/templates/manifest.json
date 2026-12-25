@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "templates": {
+    "analyze.v1": {
+      "file": "analyze.v1.md",
+      "stage": "analyze",
+      "version": "v1",
+      "output_mode": "json",
+      "max_output_tokens": 2048,
+      "temperature": 0.3,
+      "checksum": "947b6ba8be686228b26e5ee9bbf87ef6007fffbe7dee217f873b25ebd732b133",
+      "changelog": "v1 初版：对应开发文档 §6.3"
+    },
+    "generate.v1": {
+      "file": "generate.v1.md",
+      "stage": "generate",
+      "version": "v1",
+      "output_mode": "markdown",
+      "max_output_tokens": 4096,
+      "temperature": 0.7,
+      "checksum": "002e6ab1ed3866f6a8f2afda902cb32c57294084d3e1c202bc2d3f36e33bf82b",
+      "changelog": "v1 初版：对应开发文档 §6.3"
+    },
+    "revise.v1": {
+      "file": "revise.v1.md",
+      "stage": "revise",
+      "version": "v1",
+      "output_mode": "json",
+      "max_output_tokens": 2048,
+      "temperature": 0.3,
+      "checksum": "9ce8fba30502823ba55c5cb19f4743fa85e68c77ba8016505bf5cbf2a8163a49",
+      "changelog": "v1 初版：对应开发文档 §6.3"
+    },
+    "repair_structure.v1": {
+      "file": "repair_structure.v1.md",
+      "stage": "repair_structure",
+      "version": "v1",
+      "output_mode": "json",
+      "max_output_tokens": 2048,
+      "temperature": 0.3,
+      "checksum": "97ee96aac83040a1a645eac042f127e520dc06c4c06c88c11f14a67ef8ffd1be",
+      "changelog": "v1 初版：对应开发文档 §6.3"
+    },
+    "search.v1": {
+      "file": "search.v1.md",
+      "stage": "search",
+      "version": "v1",
+      "output_mode": "json",
+      "max_output_tokens": 2048,
+      "temperature": 0.2,
+      "checksum": "7a148753edd659a5301a882c6234ad616177f8af5e90e55d7019a97b49f53ca9",
+      "changelog": "v1 初版：对应开发文档 §6.3"
+    }
+  }
+}

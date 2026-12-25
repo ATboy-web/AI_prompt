@@ -1,0 +1,11 @@
+{
+  "include": ["src/server/**/*.ts", "src/shared/**/*.ts"],
+  "exclude": ["src/server/dev.ts", "src/server/index.ts", "src/web/**"],
+  "reporter": ["text-summary", "text"],
+  "all": false,
+  "check-coverage": false,
+  "lines": 40,
+  "functions": 40,
+  "statements": 40,
+  "branches": 30
+}

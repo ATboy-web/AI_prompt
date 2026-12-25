@@ -1,0 +1,9 @@
+dist/
+release/
+node_modules/
+data/
+coverage/
+package-lock.json
+docs/
+*.md
+src/server/templates/

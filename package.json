@@ -1,0 +1,121 @@
+{
+  "name": "promptcraft",
+  "productName": "PromptCraft",
+  "version": "1.3.0",
+  "description": "提示词工坊 PromptCraft —— 本地优先的 AI 提示词工作台",
+  "private": true,
+  "author": "PromptCraft Team",
+  "license": "MIT",
+  "main": "dist/electron/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "dev:server": "node --watch src/server/dev.ts",
+    "build": "node scripts/build.mjs",
+    "start": "electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:unit": "node --import tsx --test --test-concurrency=1 tests/unit.*.test.ts",
+    "test:api": "node --import tsx --test --test-concurrency=1 tests/api.*.test.ts",
+    "dist": "npm run build && electron-builder --win nsis --x64",
+    "dist:dir": "npm run build && electron-builder --win --dir",
+    "e2e:ui": "node scripts/run-e2e-ui.mjs",
+    "e2e:library": "node scripts/run-e2e-library.mjs",
+    "lint": "eslint . --ext .ts,.tsx,.mjs,.js",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"electron/**/*.{ts,cjs}\" \"scripts/**/*.mjs\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"electron/**/*.{ts,cjs}\" \"scripts/**/*.mjs\" \"tests/**/*.ts\"",
+    "test:cov": "c8 --reporter=text --reporter=html node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "dist:portable-zip": "npm run build && electron-builder --win --dir --x64 && node scripts/make-portable-zip.mjs",
+    "dist:all": "npm run build && electron-builder --win nsis --x64 && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs && node scripts/make-portable-zip.mjs",
+    "dist:portable-fast": "npm run build && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "c8": "^12.0.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
+    "postcss": "^8.4.49",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^6.4.6",
+    "wait-on": "^9.0.1"
+  },
+  "build": {
+    "appId": "com.promptcraft.desktop",
+    "productName": "PromptCraft",
+    "artifactName": "PromptCraft-Setup-${version}.exe",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "提示词工坊",
+      "uninstallDisplayName": "提示词工坊 PromptCraft",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "language": "2052"
+    },
+    "compression": "maximum",
+    "asarUnpack": [],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.promptcraft.local/releases"
+      }
+    ],
+    "portable": {
+      "artifactName": "PromptCraft-Portable-${version}.exe",
+      "unpackDirName": false,
+      "requestExecutionLevel": "user"
+    }
+  },
+  "dependencies": {
+    "@fastify/static": "^8.3.0",
+    "electron-updater": "^6.8.11",
+    "fastify": "^5.12.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^6.30.1",
+    "remark-gfm": "^4.0.1",
+    "zustand": "^5.0.3"
+  }
+}

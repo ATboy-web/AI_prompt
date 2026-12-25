@@ -1,0 +1,272 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #4f46e5;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --hl: #f59e0b;
+}
+
+html.dark {
+  --bg: #0b1220;
+  --surface: #111a2e;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #24324a;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #f87171;
+  --hl: #fbbf24;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@keyframes pc-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: pc-fade-in 0.25s ease-out;
+}
+
+@keyframes pc-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-slide-up {
+  animation: pc-slide-up 0.2s ease-out;
+}
+
+@keyframes pc-timeline-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+    background-color: #e0e7ff;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    background-color: transparent;
+  }
+}
+.animate-timeline-in {
+  animation: pc-timeline-in 0.6s ease-out;
+}
+
+@keyframes pc-highlight-fade {
+  0% {
+    background-color: rgba(245, 158, 11, 0.22);
+    border-color: #f59e0b;
+  }
+  100% {
+    background-color: transparent;
+    border-color: var(--border);
+  }
+}
+.animate-highlight {
+  animation: pc-highlight-fade 2.4s ease-out;
+}
+
+@keyframes pc-cursor-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+.stream-cursor::after {
+  content: "▍";
+  color: var(--brand);
+  animation: pc-cursor-blink 1s steps(1) infinite;
+  margin-left: 1px;
+}
+
+/* Markdown 渲染基本样式（用于试跑回答） */
+.md-body {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.md-body h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.9rem 0 0.5rem;
+}
+.md-body h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0.9rem 0 0.45rem;
+}
+.md-body h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0.7rem 0 0.35rem;
+}
+.md-body p {
+  margin: 0.45rem 0;
+}
+.md-body ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+  margin: 0.4rem 0;
+}
+.md-body ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+  margin: 0.4rem 0;
+}
+.md-body li {
+  margin: 0.15rem 0;
+}
+.md-body code {
+  background: #f1f5f9;
+  border-radius: 4px;
+  padding: 0.08rem 0.3rem;
+  font-size: 0.88em;
+}
+.md-body pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  margin: 0.55rem 0;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.md-body pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.md-body blockquote {
+  border-left: 3px solid #cbd5e1;
+  padding-left: 0.8rem;
+  color: #475569;
+  margin: 0.5rem 0;
+}
+.md-body table {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.92em;
+}
+.md-body th,
+.md-body td {
+  border: 1px solid #e2e8f0;
+  padding: 0.3rem 0.6rem;
+}
+.md-body a {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* 隐藏数字输入框的上下箭头（可选） */
+.no-spin::-webkit-outer-spin-button,
+.no-spin::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* 强调色（按钮 / 徽标）在深色模式下保持原色，避免被 dark.css 的通用映射冲淡 */
+html.dark .bg-slate-800 {
+  background-color: #1e293b !important;
+}
+html.dark .bg-brand-500 {
+  background-color: #6366f1 !important;
+}
+
+/* 深色模式下的代码高亮块与 Markdown 边框 */
+html.dark .md-body pre {
+  background-color: #0f172a;
+  border-color: #24324a;
+}
