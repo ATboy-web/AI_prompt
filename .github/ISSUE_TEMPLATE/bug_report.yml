@@ -1,0 +1,69 @@
+name: 问题反馈 / Bug report
+description: 报告使用中遇到的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先确认是否已有相同 Issue，并尽量提供可复现的步骤。
+  - type: input
+    id: version
+    attributes:
+      label: 软件版本
+      description: 设置 → 资源与关于 中显示的版本号（或安装包文件名）
+      placeholder: v1.3.0
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 版本类型
+      options:
+        - 安装版（Setup exe）
+        - 单文件免安装版（Portable exe）
+        - ZIP 绿色包
+        - 源码开发模式（npm run dev）
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 系统环境
+      placeholder: Windows 11 24H2 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: 使用的模型
+      options:
+        - 内置离线引擎（未配置 API）
+        - 已配置的大模型（请说明供应商）
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序描述操作步骤
+      placeholder: |
+        1. 打开首页，输入「...」
+        2. 点击「生成提示词」
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如有报错截图、日志（设置 → 数据与维护 → 最近日志）请一并附上（注意脱敏）
+    validations:
+      required: true

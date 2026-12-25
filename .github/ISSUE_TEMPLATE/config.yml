@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用说明
+    url: https://github.com/ATboy-web/AI_prompt/blob/main/docs/用户安装与使用说明.md
+    about: 安装、首次配置、常见问题与免安装版使用方式
+  - name: 需求梳理与实现对照
+    url: https://github.com/ATboy-web/AI_prompt/blob/main/docs/需求梳理与实现对照.md
+    about: 功能范围、技术方案与验证摘要

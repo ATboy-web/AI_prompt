@@ -1,5 +1,11 @@
 # 提示词工坊 PromptCraft（Windows 桌面应用）
 
+[![CI](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml/badge.svg)](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-v1.3.0-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6.svg)](#1-快速开始最终用户)
+[![Node](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](#5-开发与构建命令)
+
 > 本地优先的 AI 提示词工作台：把一句模糊的需求，经过「判断信息是否充分 → 必要时追问 → 按固定 8 模块结构生成 → 继续修改 → 版本对比/恢复 → 试跑验证」变成一份可直接复制使用的高质量提示词。
 
 本仓库是依据 `AI提示词软件-开发文档-v1.0.md`（v1.2 基线）完成的可交付桌面软件：Electron 桌面外壳 + 内置本地 Fastify 服务 + React 前端 + 本机 SQLite 存储，可用 `npm run dist` 一键生成 Windows NSIS 安装程序。

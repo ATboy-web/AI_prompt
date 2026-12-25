@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>提示词工坊 PromptCraft — 本地优先的 AI 提示词工作台</title>
+    <meta name="description" content="提示词工坊 PromptCraft：Windows 桌面应用，本地优先的 AI 提示词工作台。无需 API Key 即可使用内置离线引擎与 459 条离线词库，支持 8 模块提示词生成、版本对比、试跑回归、Skill 工坊与免安装版。" />
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #111b2e;
+        --panel-2: #16233a;
+        --text: #e6edf7;
+        --muted: #93a4bd;
+        --accent: #4f8cff;
+        --accent-2: #38bdf8;
+        --border: #24324b;
+        --ok: #34d399;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: radial-gradient(1200px 600px at 20% -10%, #1b2b4d 0%, transparent 60%), var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      a { color: var(--accent-2); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+      header.hero { padding: 72px 0 40px; }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .badges img { height: 20px; }
+      h1 { font-size: 44px; line-height: 1.2; margin: 0 0 12px; letter-spacing: 0.5px; }
+      h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .lead { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+      .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+      .btn {
+        display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 600;
+        border: 1px solid var(--border); color: var(--text); background: var(--panel);
+      }
+      .btn.primary { background: linear-gradient(135deg, var(--accent), #2f6fe0); border-color: transparent; color: #fff; }
+      .btn:hover { text-decoration: none; border-color: var(--accent); }
+      section { padding: 28px 0; }
+      h2 { font-size: 24px; margin: 0 0 14px; }
+      h2::before { content: ""; display: inline-block; width: 6px; height: 20px; border-radius: 3px; background: var(--accent); margin-right: 10px; vertical-align: -2px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+      .card {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 18px 14px;
+      }
+      .card h3 { margin: 0 0 6px; font-size: 16px; }
+      .card p { margin: 0; color: var(--muted); font-size: 14px; }
+      .steps { counter-reset: s; display: grid; gap: 12px; }
+      .step { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; }
+      .step .n {
+        flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--border);
+        display: grid; place-items: center; font-weight: 700; color: var(--accent-2);
+      }
+      .step b { display: block; margin-bottom: 2px; }
+      .step span { color: var(--muted); font-size: 14px; }
+      code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 13px; }
+      pre { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; overflow: auto; font-size: 13px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+      th { background: var(--panel-2); }
+      .note { color: var(--muted); font-size: 13px; }
+      .tag { display: inline-block; font-size: 12px; color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); border-radius: 999px; padding: 1px 10px; margin-right: 6px; }
+      footer { margin-top: 24px; padding: 26px 0 46px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+      @media (max-width: 640px) { h1 { font-size: 32px; } .lead { font-size: 16px; } }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <div class="badges">
+          <a href="https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml"><img src="https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+          <a href="https://github.com/ATboy-web/AI_prompt/releases"><img src="https://img.shields.io/github/v/release/ATboy-web/AI_prompt?label=release" alt="Release" /></a>
+          <a href="https://github.com/ATboy-web/AI_prompt/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License MIT" /></a>
+          <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6.svg" alt="Windows" />
+        </div>
+        <h1>提示词工坊 <span>PromptCraft</span></h1>
+        <p class="lead">
+          本地优先的 Windows 桌面 AI 提示词工作台：把一句模糊的需求，经过「分析是否信息充分 → 必要时追问 → 按固定 8 模块结构生成 → 继续修改 → 版本对比/恢复 → 试跑验证」，变成一份可直接复制使用的高质量提示词。
+          <b>无需配置任何 API Key</b> 也能完整使用：内置离线引擎 + 459 条离线提示词库，不联网、不产生费用。
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/ATboy-web/AI_prompt/releases">下载安装包 / 免安装版</a>
+          <a class="btn" href="https://github.com/ATboy-web/AI_prompt#readme">查看 README</a>
+          <a class="btn" href="https://github.com/ATboy-web/AI_prompt/blob/main/docs/用户安装与使用说明.md">安装与使用说明</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section>
+        <h2>核心能力</h2>
+        <div class="grid">
+          <div class="card"><h3>固定 8 模块结构</h3><p>角色与定位、任务与目标、背景与上下文、约束与规则、输出格式、语气与风格、参考示例、执行步骤与自检；流式生成、结构校验与自动修复。</p></div>
+          <div class="card"><h3>离线可用</h3><p>未配置任何模型时自动使用内置离线引擎，分析、追问、生成、快捷修改、指令修改、试跑、多模型回归与对外 API 全部可用。</p></div>
+          <div class="card"><h3>版本与对比</h3><p>所有修改生成不可变版本：时间线、只读查看、任意两版本行级 diff 与语义化变更摘要、一键恢复为新版本。</p></div>
+          <div class="card"><h3>试跑与回归</h3><p>同一版本多模型并排试跑（2–5 个模型、可重复 1–3 次），对比回答并记录调用日志与费用估算。</p></div>
+          <div class="card"><h3>提示词库</h3><p>SQLite FTS5 全文检索、分类/标签/收藏筛选、批量维护、重复检测清理、导入导出备份；首次启动自动装载 459 条内置语料。</p></div>
+          <div class="card"><h3>Skill 工坊</h3><p>从外部导航站点/仓库（AiShort、ChatGPT-Shortcut、Best Chinese Prompt、Awesome ChatGPT Prompts 等）批量抓取，打包为 SKILL.md + prompts + manifest 的 ZIP。</p></div>
+          <div class="card"><h3>安全与隐私</h3><p>本地服务仅监听 127.0.0.1；API Key 经 DPAPI / AES-256-GCM 加密存储，永不回传明文；日志自动脱敏；对外 API 支持 Key 有效期、Scope 与限流。</p></div>
+          <div class="card"><h3>深色模式与中英文</h3><p>浅色 / 深色 / 跟随系统主题；运行时 DOM 翻译引擎（1406 条词典），切换语言不重渲染、不卡顿。</p></div>
+          <div class="card"><h3>免安装版</h3><p>单文件缓存式快速启动 exe（冷启约 4 秒、热启约 0.6 秒）与 ZIP 绿色包；数据保存在程序目录，不写注册表。</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>快速开始</h2>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><div><b>下载并运行</b><span>从 <a href="https://github.com/ATboy-web/AI_prompt/releases">Releases</a> 下载安装包（Setup exe）或免安装版（Portable exe / ZIP）。</span></div></div>
+          <div class="step"><div class="n">2</div><div><b>直接使用</b><span>打开即用内置离线引擎与 459 条离线提示词库；首页输入需求即可生成提示词（也支持先追问澄清）。</span></div></div>
+          <div class="step"><div class="n">3</div><div><b>（可选）配置大模型</b><span>右上角「模型设置」→ 供应商预设（DeepSeek、通义千问、Kimi、OpenAI、Anthropic、Ollama 或任意 OpenAI 兼容网关）→ 填 Base URL / 模型名 / API Key → 测试连接 → 保存。</span></div></div>
+          <div class="step"><div class="n">4</div><div><b>保存与沉淀</b><span>结果可一键保存到提示词库；在「Skill 工坊」抓取外部站点提示词并打包成 Skill ZIP。</span></div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>技术栈</h2>
+        <table>
+          <thead><tr><th>层次</th><th>选型</th></tr></thead>
+          <tbody>
+            <tr><td>桌面外壳</td><td>Electron 45（单实例、托盘、安全上下文隔离、DPAPI 密钥保护）</td></tr>
+            <tr><td>本地服务</td><td>Node.js 24 内置 + Fastify 5（仅 127.0.0.1，SSE 流式）</td></tr>
+            <tr><td>数据存储</td><td>Node 内置 <code>node:sqlite</code>（SQLite 3，WAL、FTS5）</td></tr>
+            <tr><td>前端</td><td>React 19 + TypeScript + Vite 6 + Tailwind CSS 3 + Zustand</td></tr>
+            <tr><td>打包</td><td>electron-builder 26（NSIS 安装包）、自研 NSIS 快速启动免安装版、ZIP 绿色包</td></tr>
+            <tr><td>质量</td><td>102 项离线测试、ESLint 9、Prettier、c8 覆盖率、GitHub Actions CI</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>源码构建</h2>
+        <pre><code>npm install
+npm run dev     # 开发模式：Vite + 本地服务 + Electron
+npm test        # 102 项离线测试
+npm run dist    # 一键生成 Windows NSIS 安装程序
+npm run dist:all  # 安装版 + 单文件免安装版 + ZIP 绿色包</code></pre>
+        <p class="note">安装包与免安装包体积超过 100 MB，不直接存入 Git 历史；可在本地按上述命令构建，或从 Releases 下载。</p>
+      </section>
+
+      <section>
+        <h2>文档</h2>
+        <div class="grid">
+          <div class="card"><h3><a href="用户安装与使用说明.html">用户安装与使用说明</a></h3><p>安装、首次配置、8 模块结果、编辑修改、版本对比、试跑、提示词库、Skill 工坊、联网搜索、对外 API、数据维护与备份、常见问题。</p></div>
+          <div class="card"><h3><a href="https://github.com/ATboy-web/AI_prompt/blob/main/docs/需求梳理与实现对照.md">需求梳理与实现对照</a></h3><p>对照开发文档的功能编号 F01–F17、扩展 A/B、v1.2 增强、v1.3 试用反馈修复与验证摘要。</p></div>
+          <div class="card"><h3><a href="https://github.com/ATboy-web/AI_prompt/blob/main/AI提示词软件-开发文档-v1.0.md">开发文档（v1.0）</a></h3><p>软件需求、产品形态、提示词结构与方法论、协作规范与验收清单。</p></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div><span class="tag">MIT License</span><span class="tag">v1.3.0</span><span class="tag">本地优先</span></div>
+        <p>提示词工坊 PromptCraft · <a href="https://github.com/ATboy-web/AI_prompt">github.com/ATboy-web/AI_prompt</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
