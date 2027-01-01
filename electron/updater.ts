@@ -50,11 +50,15 @@ export function isUpdaterSupported(): boolean {
   } catch {
     /* ignore */
   }
-  // 更新源未替换为真实地址时直接禁用，避免请求占位域名
+  // 仅在安装包里带有有效 app-update.yml（由打包流程依 build.publish 生成）时启用；
+  // 占位更新源在打包时不会写入该文件，因此旧构建/未配置更新源时不会发起任何网络请求。
   try {
-    const pkg = require("../../package.json");
-    const url = String(pkg?.build?.publish?.[0]?.url ?? pkg?.publish?.[0]?.url ?? "");
-    if (!url || /promptcraft\.local|example\.com/i.test(url)) return false;
+    const resDir = process.resourcesPath;
+    const yml = path.join(resDir, "app-update.yml");
+    if (!fs.existsSync(yml)) return false;
+    const text = fs.readFileSync(yml, "utf8");
+    if (/promptcraft\.local|example\.com/i.test(text)) return false;
+    if (!/\bprovider:\s*(github|generic)\b/i.test(text)) return false;
   } catch {
     return false;
   }
