@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml/badge.svg)](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v1.4.0-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
+[![Version](https://img.shields.io/badge/version-v1.4.1-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6.svg)](#1-快速开始最终用户)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](#5-开发与构建命令)
 
@@ -12,10 +12,10 @@
 
 ## 1. 快速开始（最终用户）
 
-- 安装包：`release/PromptCraft-Setup-1.4.0.exe`（Windows 10 1809+ / Windows 11，x64，约 118 MB）
+- 安装包：`release/PromptCraft-Setup-1.4.1.exe`（Windows 10 1809+ / Windows 11，x64，约 118 MB）
 - 免安装版（任选其一）：
-  - 单文件免安装（快速启动缓存版）：`release/PromptCraft-Portable-1.4.0.exe`（约 152 MB，双击即可运行，无需安装或管理员权限）
-  - 解压即用 ZIP 绿色包：`release/PromptCraft-Portable-1.4.0-win-x64.zip`（约 156 MB，解压到任意可写目录，双击 `PromptCraft.exe`）
+  - 单文件免安装（快速启动缓存版）：`release/PromptCraft-Portable-1.4.1.exe`（约 152 MB，双击即可运行，无需安装或管理员权限）
+  - 解压即用 ZIP 绿色包：`release/PromptCraft-Portable-1.4.1-win-x64.zip`（约 156 MB，解压到任意可写目录，双击 `PromptCraft.exe`）
 - 双击安装（可选择安装目录，默认创建桌面快捷方式「提示词工坊」与开始菜单项），安装后自动启动。
 - 首次使用：**无需配置任何 API Key**，应用默认使用「内置离线引擎」，分析/追问/生成/修改/试跑/回归与提示词库（首次启动自动装载 619 条离线内容：10 条内置示例 + 150 条精编模板 + 459 条开源语料）全部可用、不联网不产生费用。需要更高质量的生成效果时：右上角「模型设置（可选）」→ 供应商预设 → 填写 Base URL / 模型名 / API Key → 测试连接 → 保存。支持 DeepSeek、通义千问（兼容模式）、Kimi、OpenAI、Anthropic、Ollama（本地免 Key）以及任意 OpenAI 兼容网关。
 - 联网搜索（可选）：设置 →「联网搜索」→ 选择 Tavily / Brave / SerpAPI / SearXNG（自建）/ 自定义搜索代理 → 测试搜索 → 保存并「设为启用」；之后在首页或结果页打开会话级「联网搜索」开关即可。
@@ -102,11 +102,16 @@ npm run typecheck      # TypeScript 类型检查（前后端 + electron + 测试
 npm test               # 单元 + 集成测试（103 项，全部离线，内置离线引擎与 Mock 搜索）
 npm run build          # 构建：dist/web（前端）、dist/server、dist/electron、dist/templates
 npm start              # 以生产构建启动 Electron
-npm run dist           # 构建 + 一键生成 Windows NSIS 安装程序（release/PromptCraft-Setup-1.4.0.exe）
-npm run dist:portable-fast  # 构建 + 生成快速启动单文件免安装程序（release/PromptCraft-Portable-1.4.0.exe）
-npm run dist:portable-zip  # 构建 + 生成解压即用 ZIP 绿色包（release/PromptCraft-Portable-1.4.0-win-x64.zip）
+npm run dist           # 构建 + 一键生成 Windows NSIS 安装程序（release/PromptCraft-Setup-1.4.1.exe）
+npm run dist:portable-fast  # 构建 + 生成快速启动单文件免安装程序（release/PromptCraft-Portable-1.4.1.exe）
+npm run dist:portable-zip  # 构建 + 生成解压即用 ZIP 绿色包（release/PromptCraft-Portable-1.4.1-win-x64.zip）
 npm run dist:all       # 一次生成安装版 + 单文件免安装版 + ZIP 绿色包
 npm run dist:dir       # 仅生成解包目录（release/win-unpacked）
+npm run e2e:ui         # Electron 界面端到端检查（52 项，含引导/帮助中心/语言切换）
+npm run e2e:library    # 提示词库与 Skill 工坊端到端检查（含真实来源抓取）
+npm run e2e:ci         # 连续运行两套 E2E（CI 使用）
+npm run smoke:exe -- release/PromptCraft-Setup-1.4.1.exe --expect-version 1.4.1  # 启动打包产物做健康检查
+npm audit --omit=dev   # 生产依赖安全审计（当前 0 漏洞）
 ```
 
 ### 离线演示模式（Mock 模型 / Mock 搜索）
@@ -195,7 +200,7 @@ $env:MOCK_LLM="1"; $env:MOCK_SEARCH="1"; Start-Process -FilePath "C:\Program Fil
 | 备份与诊断 | 「设置 → 数据与维护」：脱敏备份导出、备份恢复（只新增不覆盖）、SQLite `VACUUM INTO` 快照（保留 10 份）、诊断 JSON、最近日志（自动脱敏） |
 | 体验 | 浅色/深色/跟随系统主题、核心界面中英文切换、Modal `aria-labelledby` + 焦点陷阱/Esc |
 | 工程 | ESLint 9 扁平配置、Prettier、c8 覆盖率（`.c8rc.json`）、GitHub Actions CI（`.github/workflows/ci.yml`）、路由拆分为 `routes.ts` + `routes.library.ts`、依赖分区整理（运行时依赖移入 `dependencies`） |
-| 交付 | electron-updater 自动更新（安装版默认占位更新源时不发请求；配置真实 `build.publish.url` 后生效）、菜单与「资源与关于」检查更新、v1.2.0 安装包 |
+| 交付 | electron-updater 自动更新（安装版指向 GitHub Releases：`build.publish` = `provider: github`，`ATboy-web/AI_prompt`；打包时生成 `resources/app-update.yml`，仅当该文件有效时才检查更新）、菜单与「资源与关于」检查更新、v1.2.0 安装包 |
 | 免安装版 | 单文件便携 exe（electron-builder `portable`，`unpackDirName:false` 每次独立临时目录并在退出时清理）+ ZIP 绿色包（`scripts/make-portable-zip.mjs`，含 `portable.mode` 标记与使用说明）；运行时数据目录跟随程序目录（`PromptCraft-Data`/`PromptCraft-UserData`），不可写时回退 `%APPDATA%\PromptCraft-Portable`；免安装版自动禁用更新检查 |
 
 新增 API：`GET /api/library/tags`、`POST /api/library/tags/rename`、`POST /api/library/batch/favorite|delete|delete-by-filter`、`GET /api/library/duplicates`、`POST /api/library/duplicates/purge`、`POST /api/sessions/:id/versions/:versionId/regression`、`POST /api/crawl/sources/clear-cache`、`GET /api/backup/export`、`POST /api/backup/restore`、`GET /api/diagnostics`、`POST /api/diagnostics/snapshot`、`GET /api/diagnostics/snapshots`、`GET /api/diagnostics/logs`、`POST /api/external-api/keys/:keyId/rotate`。
@@ -219,11 +224,22 @@ $env:MOCK_LLM="1"; $env:MOCK_SEARCH="1"; Start-Process -FilePath "C:\Program Fil
 | 内置提示词库扩充 | 新增 150 条应用内精编模板（`src/server/crawl/builtinTemplatesA/B.ts`，10 大分类各 15 条，带一句话摘要与 82–90 质量分，来源标记「内置精编模板」）；与 10 条内置示例 + 459 条开源语料合计 **619 条**；首次空库自动装载全部，老版本升级时只补入新增精编模板（`BUILTIN_SEED_VERSION = 2`，按内容指纹去重不动用户数据）；词库页新增「按分类浏览」数量条与一键装载内置模板与语料。 |
 | 使用帮助与引导 | 首次启动自动弹出 4 步新手引导（可跳过、上一步/下一步、关闭后写入 `pc.ui.help.seen` 不再弹出）；顶部栏（首页/会话/词库/Skill 工坊）与「资源与关于」提供「使用帮助」帮助中心（快速上手、固定 8 模块、修改与版本、提示词库、Skill 工坊、模型与搜索、数据与隐私、快捷键、常见问题，共 9 节），支持关键词搜索与双语内容，并可随时重看引导。 |
 
+## 9.7 v1.4.1 全面优化
+
+| 主题 | 内容 |
+|---|---|
+| 依赖安全与锁定 | 依赖全部锁定精确版本；`overrides` 将传递依赖 `glob` 13.0.7 → 15.0.21、`minimatch` 10.2.6 → 11.0.33、`semver` → 7.8.6、`tar` 7.5.24 → 8.2.4；`npm audit` 与 `npm audit --omit=dev` 均为 **0 漏洞**；CI 增加 `npm audit --omit=dev` 门禁。 |
+| 自动更新通道 | `build.publish` 从占位域名改为 GitHub Releases（`provider: github`，`ATboy-web/AI_prompt`）；打包流程自动写入 `resources/app-update.yml`；`isUpdaterSupported` 改为校验该文件存在且 provider 有效，占位/缺失时不发起任何请求。 |
+| 前端构建 | Vite 拆分 `react` / `router` / `markdown` / `vendor` chunk，主包由 ~558 KB 降至 ~475 KB（gzip 后更小），利于缓存与首屏。 |
+| CI 与发布质量门禁 | `ci.yml` 新增 `format:check`、`npm audit`、独立 `e2e` job（`e2e:ui` + `e2e:library`，失败截图作为 artifact）；`package` job 增加「静默安装 → 启动 /api/health → 卸载」冒烟检查；新增 `scripts/smoke-exe.mjs`（`npm run smoke:exe`）。 |
+| 静态资源 | `@fastify/static` v10 的 `setHeaders` 改用 `reply.header` 设置 `Cache-Control`（index.html `no-cache`，assets `immutable`），移除无效的旧版兜底。 |
+
 ## 10. 测试与验证
 
 - `npm test`：103 项离线测试 = 原有 70 项 + v1.1 新增 22 项（词库/Skill/抓取）+ v1.2 新增 4 项单元（robots.txt、FTS 查询构造、语义变更摘要）+ 6 项集成 + 1 项免安装模式接口测试 + v1.3 新增 3 项单元（离线引擎解析、语料完整性、中英词典）+ 2 项集成（无模型全流程离线可用、离线模式对外 API）+ v1.4 新增 1 项单元（帮助中心与新手引导双语内容完整性）；语料规模断言更新为 600+ 条且 10 分类精编模板各 ≥15 条、词典 ≥1000 条。
 - `npm run e2e:ui`（52 项）：覆盖首次启动引导弹出/跳过、帮助中心打开与搜索、引导重看翻页与中英文切换。
 - `npm run e2e:library`（21 + 9 项）：覆盖内置模板与语料装载、词库分类概览、Skill 打包与真实来源抓取。
+- `npm run smoke:exe`：对已安装/免安装可执行文件做健康检查（启动 → /api/health 版本校验 → 首页 HTML → 内置词库自动装载 → 进程存活）。
 - 提示词库与 Skill 工坊：新增 12 项单元测试 + 5 项集成测试（含本地 HTTP 夹具模拟 HTML/JSON/sitemap/Markdown 抓取与 ZIP 校验），以及 21 项 Electron UI 检查（装载内置示例、搜索/筛选、详情编辑、导入、抓取、打包、预览 SKILL.md、下载 ZIP、从会话结果保存到库）全部通过；并实测真实站点抓取：AiShort(detail) 6 条、ChatGPT-Shortcut JSON 40 条、Best Chinese Prompt 表格 40 条、Awesome ChatGPT Prompts CSV 60 条，共 146 条打包为 150 文件 105 KB 的 Skill ZIP。
 - 已完成的真实 Electron 端到端 UI 走查（Mock 模式，45 个检查点 + 21 项词库/Skill 检查）：首页 → 追问 → 生成 → 8 模块结果 → 快捷操作 → 指令修改 → 手动编辑 → 版本对比 → 试跑 → 设置五个分区 → 历史会话，全部通过且无页面 JS 错误。
 - 已完成的安装包验证：静默安装到自定义目录 → 启动 → `/api/health`、首页 HTML、设置接口正常 → 退出 → 静默卸载 → 安装目录清空、快捷方式与卸载注册项移除、`%APPDATA%` 数据保留。

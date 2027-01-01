@@ -2,12 +2,11 @@
 import { build } from "esbuild";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { resolveElectronBin } from "./ensure-electron.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const electronBin = path.join(root, "node_modules", "electron", "dist", process.platform === "win32" ? "electron.exe" : "electron");
-if (!fs.existsSync(electronBin)) throw new Error("未找到 Electron 运行时，请先 npm install");
+const electronBin = resolveElectronBin(root);
 
 async function run(entries) {
   let code = 0;
