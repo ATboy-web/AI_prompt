@@ -1,7 +1,7 @@
 {
   "name": "promptcraft",
   "productName": "PromptCraft",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "提示词工坊 PromptCraft —— 本地优先的 AI 提示词工作台",
   "private": true,
   "author": "PromptCraft Team",
@@ -27,7 +27,9 @@
     "test:cov": "c8 --reporter=text --reporter=html node --import tsx --test --test-concurrency=1 tests/*.test.ts",
     "dist:portable-zip": "npm run build && electron-builder --win --dir --x64 && node scripts/make-portable-zip.mjs",
     "dist:all": "npm run build && electron-builder --win nsis --x64 && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs && node scripts/make-portable-zip.mjs",
-    "dist:portable-fast": "npm run build && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs"
+    "dist:portable-fast": "npm run build && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs",
+    "e2e:ci": "node scripts/run-e2e-ui.mjs && node scripts/run-e2e-library.mjs",
+    "smoke:exe": "node scripts/smoke-exe.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -97,8 +99,10 @@
     "asarUnpack": [],
     "publish": [
       {
-        "provider": "generic",
-        "url": "https://updates.promptcraft.local/releases"
+        "provider": "github",
+        "owner": "ATboy-web",
+        "repo": "AI_prompt",
+        "releaseType": "release"
       }
     ],
     "portable": {
@@ -108,14 +112,20 @@
     }
   },
   "dependencies": {
-    "@fastify/static": "^10.1.2",
-    "electron-updater": "^6.8.11",
-    "fastify": "^5.12.10",
+    "@fastify/static": "10.1.2",
+    "electron-updater": "6.8.11",
+    "fastify": "5.12.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-markdown": "^10.1.0",
-    "react-router-dom": "^7.18.8",
-    "remark-gfm": "^4.0.1",
-    "zustand": "^5.0.3"
+    "react-markdown": "10.1.0",
+    "react-router-dom": "7.18.8",
+    "remark-gfm": "4.0.1",
+    "zustand": "5.0.3"
+  },
+  "overrides": {
+    "glob": "15.0.21",
+    "minimatch": "11.0.33",
+    "semver": "7.8.6",
+    "tar": "8.2.4"
   }
 }

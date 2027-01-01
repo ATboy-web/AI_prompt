@@ -26,12 +26,36 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run build
       - run: npm test
       - run: npm run test:cov
-  package:
+      - run: npm audit --omit=dev
+  e2e:
     runs-on: windows-latest
     needs: verify
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run e2e:ui
+      - run: npm run e2e:library
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: e2e-screenshots
+          path: |
+            release/screenshots/**
+            release/skill-ui-report.json
+  package:
+    runs-on: windows-latest
+    needs: [verify, e2e]
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     env:
       GIT_DEFAULT_HASH: sha256
@@ -44,9 +68,23 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx electron-builder --win nsis --publish never
+      - name: 冒烟检查安装包（静默安装 → /api/health → 卸载）
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release -Filter "PromptCraft-Setup-*.exe" | Select-Object -First 1
+          $dir = Join-Path $env:TEMP "pc-ci-install"
+          if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S", "/D=$dir" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
+          node scripts/smoke-exe.mjs (Join-Path $dir "PromptCraft.exe") --port 3997 --wait 90000
+          $un = Get-ChildItem $dir -Filter "Uninstall*.exe" | Select-Object -First 1
+          if ($un) { Start-Process -FilePath $un.FullName -ArgumentList "/S" -Wait }
+          Start-Sleep -Seconds 2
+          if (Test-Path $dir) { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: PromptCraft-Installer
           path: |
             release/*.exe
             release/*.blockmap
+            release/*.yml

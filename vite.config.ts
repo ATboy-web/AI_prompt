@@ -31,5 +31,27 @@ export default defineConfig({
     emptyOutDir: true,
     target: "chrome120",
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // 把体积较大的第三方库拆分为独立 chunk，减小首屏主包并利用长期缓存
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (
+            id.includes("react-markdown") ||
+            id.includes("remark-") ||
+            id.includes("micromark") ||
+            id.includes("mdast-") ||
+            id.includes("hast-") ||
+            id.includes("unified") ||
+            id.includes("vfile")
+          ) {
+            return "markdown";
+          }
+          if (id.includes("react-router")) return "router";
+          if (id.includes("/react/") || id.includes("/react-dom/") || id.includes("scheduler")) return "react";
+          return "vendor";
+        },
+      },
+    },
   },
 });
