@@ -23,12 +23,26 @@ async function waitFor(expr: string, timeout = 60000): Promise<boolean> {
 
 async function main() {
   const { startServer } = require(path.join(root, "dist/server/server.cjs"));
-  const server = await startServer({ port: 3916, dataDir: tmpDir, publicDir: path.join(root, "dist", "web"), templatesDir: path.join(root, "dist", "templates"), logLevel: "warn", mockLlm: true, mockSearch: true });
+  const server = await startServer({
+    port: 3916,
+    dataDir: tmpDir,
+    publicDir: path.join(root, "dist", "web"),
+    templatesDir: path.join(root, "dist", "templates"),
+    logLevel: "warn",
+    mockLlm: true,
+    mockSearch: true,
+  });
   win = new BrowserWindow({ width: 1440, height: 980, show: false, webPreferences: { contextIsolation: true, nodeIntegration: false } });
   const errors: string[] = [];
-  win.webContents.on("console-message", (e: any) => { const m = e?.message ?? ""; if (e?.level === "error" && m && !/Security|Permissions-Policy|AdGuard/.test(m)) errors.push(m); });
+  win.webContents.on("console-message", (e: any) => {
+    const m = e?.message ?? "";
+    if (e?.level === "error" && m && !/Security|Permissions-Policy|AdGuard/.test(m)) errors.push(m);
+  });
   await win.loadURL(server.url + "/#/skills");
   await sleep(1200);
+  await js(`(() => { try { localStorage.setItem("pc.ui.help.seen", JSON.stringify(true)); } catch {} })()`);
+  await win.webContents.reload();
+  await sleep(900);
   const hasSources = await waitFor("document.body.innerText.includes('AiShort 社区提示词')", 15000);
   console.log((hasSources ? "PASS" : "FAIL") + " 真实来源列表加载");
 
@@ -42,9 +56,13 @@ async function main() {
   })()`);
   await sleep(300);
   // 设置页数限制 2（AiShort 未选，不影响）
-  await js(`(() => { const el = document.querySelector('input[aria-label="本次最多抓取页数"]'); if (!el) return; const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; s.call(el, '2'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  await js(
+    `(() => { const el = document.querySelector('input[aria-label="本次最多抓取页数"]'); if (!el) return; const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; s.call(el, '2'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`,
+  );
   await sleep(200);
-  const clicked = await js<boolean>(`(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('抓取所选来源')); if (!b || b.disabled) return false; b.click(); return true; })()`);
+  const clicked = await js<boolean>(
+    `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('抓取所选来源')); if (!b || b.disabled) return false; b.click(); return true; })()`,
+  );
   console.log((clicked ? "PASS" : "FAIL") + " 点击抓取源站");
   const started = await waitFor("document.body.innerText.includes('正在抓取')", 10000);
   console.log((started ? "PASS" : "FAIL") + " 显示抓取进度");
@@ -54,11 +72,15 @@ async function main() {
   console.log("LOG:", logText.split("\n").slice(-4).join(" ⏎ ").slice(0, 400));
 
   // 校验入库
-  const crawled = await js<number>(`(async () => { const r = await (await fetch('/api/library?source=crawled&limit=1')).json(); return r.data.total; })()`);
+  const crawled = await js<number>(
+    `(async () => { const r = await (await fetch('/api/library?source=crawled&limit=1')).json(); return r.data.total; })()`,
+  );
   console.log((crawled > 0 ? "PASS" : "FAIL") + ` 真实抓取内容入库：${crawled} 条`);
 
   // 构建 Skill（选用抓取来源）
-  await js(`(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('挑选并打包成 Skill')); if (b) b.click(); })()`);
+  await js(
+    `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('挑选并打包成 Skill')); if (b) b.click(); })()`,
+  );
   await sleep(1500);
   // 仅保留 crawled 来源
   await js(`(() => {
@@ -71,19 +93,38 @@ async function main() {
   await sleep(1200);
   const countText = await js<string>("document.body.innerText.match(/当前会打包 (\\d+) 条/)?.[1] || '0'");
   console.log((Number(countText) > 0 ? "PASS" : "FAIL") + ` 构建页显示将打包 ${countText} 条`);
-  await js(`(() => { const el = document.querySelector('#skill-name'); const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; s.call(el, 'AiShort 中文提示词精选'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
-  await js(`(() => { const el = document.querySelector('#skill-desc'); const s = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set; s.call(el, '从 AiShort 与开源提示词仓库抓取的中文提示词，适合写作、职场与学习场景直接复用。'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  await js(
+    `(() => { const el = document.querySelector('#skill-name'); const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; s.call(el, 'AiShort 中文提示词精选'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`,
+  );
+  await js(
+    `(() => { const el = document.querySelector('#skill-desc'); const s = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set; s.call(el, '从 AiShort 与开源提示词仓库抓取的中文提示词，适合写作、职场与学习场景直接复用。'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`,
+  );
   await sleep(400);
-  await js(`(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('生成 Skill（打包')); if (b && !b.disabled) b.click(); })()`);
+  await js(
+    `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('生成 Skill（打包')); if (b && !b.disabled) b.click(); })()`,
+  );
   const created = await waitFor("document.body.innerText.includes('已生成：AiShort 中文提示词精选')", 30000);
   console.log((created ? "PASS" : "FAIL") + " 真实抓取内容打包成 Skill");
-  const zipInfo = await js<any>(`(async () => { const l = await (await fetch('/api/skills')).json(); const s = l.data.skills.find(x => x.name.includes('AiShort')); if (!s) return null; const r = await fetch('/api/skills/' + s.id + '/download'); const b = await r.arrayBuffer(); const f = await (await fetch('/api/skills/' + s.id + '/file?path=SKILL.md')).json(); return { size: b.byteLength, files: s.files.length, count: s.promptCount, skillHead: f.data.content.slice(0, 80) }; })()`);
-  console.log((zipInfo && zipInfo.size > 1000 ? "PASS" : "FAIL") + ` ZIP 与文件正常：${zipInfo ? `${zipInfo.count} 条 / ${zipInfo.files} 文件 / ${zipInfo.size} 字节` : "无"}`);
+  const zipInfo = await js<any>(
+    `(async () => { const l = await (await fetch('/api/skills')).json(); const s = l.data.skills.find(x => x.name.includes('AiShort')); if (!s) return null; const r = await fetch('/api/skills/' + s.id + '/download'); const b = await r.arrayBuffer(); const f = await (await fetch('/api/skills/' + s.id + '/file?path=SKILL.md')).json(); return { size: b.byteLength, files: s.files.length, count: s.promptCount, skillHead: f.data.content.slice(0, 80) }; })()`,
+  );
+  console.log(
+    (zipInfo && zipInfo.size > 1000 ? "PASS" : "FAIL") +
+      ` ZIP 与文件正常：${zipInfo ? `${zipInfo.count} 条 / ${zipInfo.files} 文件 / ${zipInfo.size} 字节` : "无"}`,
+  );
   console.log("SKILL_HEAD:", zipInfo?.skillHead?.replace(/\n/g, " ⏎ "));
   console.log((errors.length === 0 ? "PASS" : "FAIL") + " 无页面 JS 错误");
   win.destroy();
   await server.close();
-  try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+  try {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  } catch {}
   app.exit(0);
 }
-app.whenReady().then(main).catch((e) => { console.error("CRASH", e); app.exit(1); });
+app
+  .whenReady()
+  .then(main)
+  .catch((e) => {
+    console.error("CRASH", e);
+    app.exit(1);
+  });

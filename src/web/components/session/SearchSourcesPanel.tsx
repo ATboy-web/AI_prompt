@@ -53,7 +53,7 @@ export function SearchSourcesPanel({
         <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
           <IconGlobe size={15} />
           来源
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-normal text-slate-500">{sources.length} 条</span>
+          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-normal text-slate-500">{`${sources.length} 条`}</span>
           {run && (
             <span className="text-[11px] font-normal text-slate-400">
               · {run.provider} · {fmtDuration(run.latencyMs)}
@@ -224,7 +224,7 @@ export function SearchSourcesPanel({
                   <span className="min-w-0 flex-1 truncate" title={r.queries.map((q) => q.query).join(" / ")}>
                     {r.queries.map((q) => q.query).join(" / ") || "（无查询词）"}
                   </span>
-                  <span>{r.sources.length} 条</span>
+                  <span>{`${r.sources.length} 条`}</span>
                   <span>{r.provider}</span>
                   <span>{absoluteTime(r.createdAt)}</span>
                 </li>

@@ -40,12 +40,12 @@ export const BUILTIN_SOURCE_DEFS: Array<
     url: "builtin://corpus",
     category: "general",
     enabled: true,
-    maxItems: 60,
+    maxItems: 200,
     delayMs: 0,
     timeoutMs: 5000,
     kind: "builtin",
     sourceRef: null,
-    note: "内置 50+ 条中英文通用/职场/写作/编程示例，不联网即可导入，适合离线体验",
+    note: "内置 150 条精编模板（10 大分类各 15 条）+ 开源语料，不联网即可导入，适合离线体验",
     builtin: true,
   },
   {
@@ -622,11 +622,12 @@ export async function runCrawl(
           const corpus: ExtractedPrompt[] = BUILTIN_CORPUS.slice(0, maxItems).map((c) => ({
             title: c.title,
             content: c.content,
+            summary: c.summary,
             category: mapCorpusCategory(c.category),
             tags: c.tags,
             sourceUrl: "builtin://corpus",
             sourceTitle: "内置离线提示词语料",
-            qualityScore: undefined,
+            qualityScore: typeof c.qualityScore === "number" ? c.qualityScore : undefined,
           }));
           items = finalizeExtractedPrompts(corpus, source.name, { maxItems });
           await ingest(items, source.name);

@@ -234,10 +234,8 @@ export function MaintenanceSection() {
                 {diag.app.electron ? ` · Electron ${diag.app.electron}` : ""}
               </div>
               <div>系统：{diag.app.osRelease}</div>
-              <div>
-                内存：可用 {diag.app.freeMemMB} MB / 共 {diag.app.totalMemMB} MB · CPU {diag.app.cpus} 核
-              </div>
-              <div>运行时长：{Math.floor(diag.app.uptimeSec / 60)} 分钟</div>
+              <div>{`内存：可用 ${diag.app.freeMemMB} MB / 共 ${diag.app.totalMemMB} MB · CPU ${diag.app.cpus} 核`}</div>
+              <div>{`运行时长：${Math.floor(diag.app.uptimeSec / 60)} 分钟`}</div>
             </div>
           </div>
           <div className="rounded-lg bg-slate-50 p-2.5 leading-relaxed">
@@ -261,7 +259,7 @@ export function MaintenanceSection() {
                 <span className={diag.database.integrity === "ok" ? "text-emerald-700" : "text-amber-700"}>{diag.database.integrity}</span>
               </div>
               <div>
-                日志：{diag.files.logs.length} 个文件 · {formatBytes(diag.files.logSizeBytes)} · Skill 目录 {diag.files.skillFiles} 项
+                {`日志：${diag.files.logs.length} 个文件 · ${formatBytes(diag.files.logSizeBytes)} · Skill 目录 ${diag.files.skillFiles} 项`}
               </div>
             </div>
           </div>

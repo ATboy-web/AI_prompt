@@ -4,7 +4,15 @@ export interface CorpusItem {
   content: string;
   category: string;
   tags: string[];
+  /** 可选：一句话简介（精编模板带摘要；开源语料留空由入库时自动生成） */
+  summary?: string;
+  /** 可选：质量分（精编模板 82–90；开源语料默认 78） */
+  qualityScore?: number;
+  /** 可选：来源集合标识（template = 应用内精编模板；缺省为开源语料） */
+  collection?: "template" | "corpus";
 }
+import { BUILTIN_TEMPLATES_A } from "./builtinTemplatesA";
+import { BUILTIN_TEMPLATES_B } from "./builtinTemplatesB";
 
 // ---- 以下为内置开源提示词补充语料（中文来自 ChatGPT-Shortcut，英文来自 Awesome ChatGPT Prompts，均为开源公开数据，仅供本地离线使用）----
 const BUILTIN_CORPUS_EXTRA: CorpusItem[] = [
@@ -3197,4 +3205,8 @@ const BUILTIN_CORPUS_BASE: CorpusItem[] = [
 ];
 
 /** 内置离线提示词语料：基础 54 条 + 开源补充 405 条 */
-export const BUILTIN_CORPUS: CorpusItem[] = [...BUILTIN_CORPUS_BASE, ...BUILTIN_CORPUS_EXTRA];
+/** 精编内置提示词模板（应用内编写，10 个分类均衡覆盖，均带摘要与质量分） */
+export const BUILTIN_TEMPLATES: CorpusItem[] = [...BUILTIN_TEMPLATES_A, ...BUILTIN_TEMPLATES_B];
+
+/** 内置离线提示词语料：精编模板 + 基础 54 条 + 开源补充 405 条 */
+export const BUILTIN_CORPUS: CorpusItem[] = [...BUILTIN_TEMPLATES, ...BUILTIN_CORPUS_BASE, ...BUILTIN_CORPUS_EXTRA];

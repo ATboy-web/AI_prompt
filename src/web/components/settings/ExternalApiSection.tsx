@@ -365,7 +365,10 @@ export function ExternalApiSection() {
         <div className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
           <IconGlobe size={15} /> 调用示例（PowerShell）
         </div>
-        <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-[11px] leading-relaxed text-slate-100">{`$headers = @{ Authorization = "Bearer pc_live_你的Key"; "Content-Type" = "application/json" }
+        <pre
+          data-no-i18n
+          className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-[11px] leading-relaxed text-slate-100"
+        >{`$headers = @{ Authorization = "Bearer pc_live_你的Key"; "Content-Type" = "application/json" }
 $body = @{ input = "帮我写个 300 字的小红书文案，推广便携咖啡机"; search = $false } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "${baseUrl}/prompts" -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes($body))`}</pre>
         <div className="mt-2 text-[11px] leading-relaxed text-slate-400">

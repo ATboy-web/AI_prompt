@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml/badge.svg)](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v1.3.0-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
+[![Version](https://img.shields.io/badge/version-v1.4.0-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6.svg)](#1-快速开始最终用户)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](#5-开发与构建命令)
 
@@ -12,12 +12,12 @@
 
 ## 1. 快速开始（最终用户）
 
-- 安装包：`release/PromptCraft-Setup-1.3.0.exe`（Windows 10 1809+ / Windows 11，x64，约 118 MB）
+- 安装包：`release/PromptCraft-Setup-1.4.0.exe`（Windows 10 1809+ / Windows 11，x64，约 118 MB）
 - 免安装版（任选其一）：
-  - 单文件免安装（快速启动缓存版）：`release/PromptCraft-Portable-1.3.0.exe`（约 152 MB，双击即可运行，无需安装或管理员权限）
-  - 解压即用 ZIP 绿色包：`release/PromptCraft-Portable-1.3.0-win-x64.zip`（约 156 MB，解压到任意可写目录，双击 `PromptCraft.exe`）
+  - 单文件免安装（快速启动缓存版）：`release/PromptCraft-Portable-1.4.0.exe`（约 152 MB，双击即可运行，无需安装或管理员权限）
+  - 解压即用 ZIP 绿色包：`release/PromptCraft-Portable-1.4.0-win-x64.zip`（约 156 MB，解压到任意可写目录，双击 `PromptCraft.exe`）
 - 双击安装（可选择安装目录，默认创建桌面快捷方式「提示词工坊」与开始菜单项），安装后自动启动。
-- 首次使用：**无需配置任何 API Key**，应用默认使用「内置离线引擎」，分析/追问/生成/修改/试跑/回归与提示词库（首次启动自动装载 459 条离线语料）全部可用、不联网不产生费用。需要更高质量的生成效果时：右上角「模型设置（可选）」→ 供应商预设 → 填写 Base URL / 模型名 / API Key → 测试连接 → 保存。支持 DeepSeek、通义千问（兼容模式）、Kimi、OpenAI、Anthropic、Ollama（本地免 Key）以及任意 OpenAI 兼容网关。
+- 首次使用：**无需配置任何 API Key**，应用默认使用「内置离线引擎」，分析/追问/生成/修改/试跑/回归与提示词库（首次启动自动装载 619 条离线内容：10 条内置示例 + 150 条精编模板 + 459 条开源语料）全部可用、不联网不产生费用。需要更高质量的生成效果时：右上角「模型设置（可选）」→ 供应商预设 → 填写 Base URL / 模型名 / API Key → 测试连接 → 保存。支持 DeepSeek、通义千问（兼容模式）、Kimi、OpenAI、Anthropic、Ollama（本地免 Key）以及任意 OpenAI 兼容网关。
 - 联网搜索（可选）：设置 →「联网搜索」→ 选择 Tavily / Brave / SerpAPI / SearXNG（自建）/ 自定义搜索代理 → 测试搜索 → 保存并「设为启用」；之后在首页或结果页打开会话级「联网搜索」开关即可。
 - 免安装版不需要安装，也不会写入注册表或创建快捷方式：单文件 exe 采用缓存式快速启动，首次运行释放程序到 `%LOCALAPPDATA%\PromptCraft-Portable-Cache\<版本-哈希>`，之后双击立即启动（冷启动约 4 秒、热启动约 0.6 秒），数据始终保存在 exe 所在目录；ZIP 绿色包解压到任意可写文件夹后直接运行，数据保存在解压目录的 `PromptCraft-Data` / `PromptCraft-UserData`；若程序目录不可写则自动回退到 `%APPDATA%\PromptCraft-Portable`。免安装版不支持自动更新，请手动下载新版本。
 - 详细图文步骤与常见问题见 [`docs/用户安装与使用说明.md`](docs/用户安装与使用说明.md)。
@@ -99,12 +99,12 @@
 npm install            # 安装依赖
 npm run dev            # 开发模式：Vite(5173) + 本地服务(3001) + Electron 窗口
 npm run typecheck      # TypeScript 类型检查（前后端 + electron + 测试）
-npm test               # 单元 + 集成测试（102 项，全部离线，内置离线引擎与 Mock 搜索）
+npm test               # 单元 + 集成测试（103 项，全部离线，内置离线引擎与 Mock 搜索）
 npm run build          # 构建：dist/web（前端）、dist/server、dist/electron、dist/templates
 npm start              # 以生产构建启动 Electron
-npm run dist           # 构建 + 一键生成 Windows NSIS 安装程序（release/PromptCraft-Setup-1.3.0.exe）
-npm run dist:portable-fast  # 构建 + 生成快速启动单文件免安装程序（release/PromptCraft-Portable-1.3.0.exe）
-npm run dist:portable-zip  # 构建 + 生成解压即用 ZIP 绿色包（release/PromptCraft-Portable-1.3.0-win-x64.zip）
+npm run dist           # 构建 + 一键生成 Windows NSIS 安装程序（release/PromptCraft-Setup-1.4.0.exe）
+npm run dist:portable-fast  # 构建 + 生成快速启动单文件免安装程序（release/PromptCraft-Portable-1.4.0.exe）
+npm run dist:portable-zip  # 构建 + 生成解压即用 ZIP 绿色包（release/PromptCraft-Portable-1.4.0-win-x64.zip）
 npm run dist:all       # 一次生成安装版 + 单文件免安装版 + ZIP 绿色包
 npm run dist:dir       # 仅生成解包目录（release/win-unpacked）
 ```
@@ -162,7 +162,7 @@ $env:MOCK_LLM="1"; $env:MOCK_SEARCH="1"; Start-Process -FilePath "C:\Program Fil
 
 - 入口：首页右上角「Skill 工坊」或提示词库页右上角入口；三步式界面：① 抓取外部提示词 ② 挑选并打包成 Skill ③ 我的 Skill 包。
 - 内置抓取来源（可关闭/编辑，内置项不可删除）：
-  1. 内置离线提示词语料（459 条，零网络，首次空库自动装载，也可手动装载）；
+  1. 内置离线提示词语料（619 条：150 条精编模板 + 459 条开源语料，零网络，首次空库自动装载，也可手动装载）；
   2. AiShort 社区提示词（`https://www.aishort.top/sitemap.xml`，逐页解析 `/prompt/{id}` 详情页）；
   3. ChatGPT-Shortcut 中文提示词库（GitHub raw JSON，280 条，含标题/正文/描述/标签）；
   4. Best Chinese Prompt 中文表格（GitHub raw Markdown 表格，解析畸形表头与图片列）；
@@ -211,9 +211,19 @@ $env:MOCK_LLM="1"; $env:MOCK_SEARCH="1"; Start-Process -FilePath "C:\Program Fil
 
 兼容说明：原有 `MOCK_LLM=1` 测试模式行为保持不变（未配置模型时仍返回 `mock` 引擎）；普通模式未配置模型由 `mock` 语义扩展为 `builtin-offline`，现有 102 项测试（新增离线模式集成 2 项、离线引擎/词典单元 3 项）全部通过。
 
+## 9.6 v1.4 改进（中英文一致性 · 内置词库扩充 · 使用帮助引导）
+
+| 主题 | 内容 |
+|---|---|
+| 中英文切换一致性 | 重写运行时 DOM 翻译引擎（`src/web/lib/domTranslate.ts`）：模板匹配（`{0}/{1}` 占位句）替代子串替换、支持 `placeholder/title/aria-label` 与 `select/option`、`document.title` 与 `html lang` 同步；语言状态统一为 `useLang` 单一来源（`i18n.ts`），`prefs.ts` 只保留主题；中英词典清洗并扩充到 **2250 条**；界面混合 JSX 句子改写为整句模板串；用户/抓取内容（会话标题、提示词正文、标签、来源名、Skill 名等）加 `data-no-i18n` 保持原文。 |
+| 内置提示词库扩充 | 新增 150 条应用内精编模板（`src/server/crawl/builtinTemplatesA/B.ts`，10 大分类各 15 条，带一句话摘要与 82–90 质量分，来源标记「内置精编模板」）；与 10 条内置示例 + 459 条开源语料合计 **619 条**；首次空库自动装载全部，老版本升级时只补入新增精编模板（`BUILTIN_SEED_VERSION = 2`，按内容指纹去重不动用户数据）；词库页新增「按分类浏览」数量条与一键装载内置模板与语料。 |
+| 使用帮助与引导 | 首次启动自动弹出 4 步新手引导（可跳过、上一步/下一步、关闭后写入 `pc.ui.help.seen` 不再弹出）；顶部栏（首页/会话/词库/Skill 工坊）与「资源与关于」提供「使用帮助」帮助中心（快速上手、固定 8 模块、修改与版本、提示词库、Skill 工坊、模型与搜索、数据与隐私、快捷键、常见问题，共 9 节），支持关键词搜索与双语内容，并可随时重看引导。 |
+
 ## 10. 测试与验证
 
-- `npm test`：102 项离线测试 = 原有 70 项 + v1.1 新增 22 项（词库/Skill/抓取）+ v1.2 新增 4 项单元（robots.txt、FTS 查询构造、语义变更摘要）+ 6 项集成 + 1 项免安装模式接口测试 + v1.3 新增 3 项单元（离线引擎解析、459 条语料完整性、1400+ 中英词典）+ 2 项集成（无模型全流程离线可用、离线模式对外 API）。
+- `npm test`：103 项离线测试 = 原有 70 项 + v1.1 新增 22 项（词库/Skill/抓取）+ v1.2 新增 4 项单元（robots.txt、FTS 查询构造、语义变更摘要）+ 6 项集成 + 1 项免安装模式接口测试 + v1.3 新增 3 项单元（离线引擎解析、语料完整性、中英词典）+ 2 项集成（无模型全流程离线可用、离线模式对外 API）+ v1.4 新增 1 项单元（帮助中心与新手引导双语内容完整性）；语料规模断言更新为 600+ 条且 10 分类精编模板各 ≥15 条、词典 ≥1000 条。
+- `npm run e2e:ui`（52 项）：覆盖首次启动引导弹出/跳过、帮助中心打开与搜索、引导重看翻页与中英文切换。
+- `npm run e2e:library`（21 + 9 项）：覆盖内置模板与语料装载、词库分类概览、Skill 打包与真实来源抓取。
 - 提示词库与 Skill 工坊：新增 12 项单元测试 + 5 项集成测试（含本地 HTTP 夹具模拟 HTML/JSON/sitemap/Markdown 抓取与 ZIP 校验），以及 21 项 Electron UI 检查（装载内置示例、搜索/筛选、详情编辑、导入、抓取、打包、预览 SKILL.md、下载 ZIP、从会话结果保存到库）全部通过；并实测真实站点抓取：AiShort(detail) 6 条、ChatGPT-Shortcut JSON 40 条、Best Chinese Prompt 表格 40 条、Awesome ChatGPT Prompts CSV 60 条，共 146 条打包为 150 文件 105 KB 的 Skill ZIP。
 - 已完成的真实 Electron 端到端 UI 走查（Mock 模式，45 个检查点 + 21 项词库/Skill 检查）：首页 → 追问 → 生成 → 8 模块结果 → 快捷操作 → 指令修改 → 手动编辑 → 版本对比 → 试跑 → 设置五个分区 → 历史会话，全部通过且无页面 JS 错误。
 - 已完成的安装包验证：静默安装到自定义目录 → 启动 → `/api/health`、首页 HTML、设置接口正常 → 退出 → 静默卸载 → 安装目录清空、快捷方式与卸载注册项移除、`%APPDATA%` 数据保留。

@@ -37,15 +37,31 @@ after(async () => {
 });
 
 test("离线可用：完全未配置模型/API Key → 分析、生成、修改、试跑、词库全部可用（内置离线引擎）", async () => {
-  // 0) 首次启动自动装载内置词库（400+ 条，含 10 条内置示例）：启动后异步装载，轮询等待完成
+  // 0) 首次启动自动装载内置词库（600+ 条：10 条内置示例 + 150 条精编模板 + 开源语料）：启动后异步装载，轮询等待完成
   const waitStart = Date.now();
   let lib = await req(base, "GET", "/api/library?limit=1");
-  while (lib.body.stats.total < 400 && Date.now() - waitStart < 8000) {
+  while (lib.body.stats.total < 600 && Date.now() - waitStart < 12000) {
     await new Promise((r) => setTimeout(r, 120));
     lib = await req(base, "GET", "/api/library?limit=1");
   }
   assert.equal(lib.status, 200);
-  assert.ok(lib.body.stats.total >= 400, `total=${lib.body.stats.total}（应自动装载内置词库）`);
+  assert.ok(lib.body.stats.total >= 600, `total=${lib.body.stats.total}（应自动装载内置词库）`);
+  // 10 大分类下均应有内置条目
+  const byCat = new Map<string, number>((lib.body.stats.byCategory ?? []).map((c: any) => [c.category, c.count]));
+  for (const cat of [
+    "writing",
+    "coding",
+    "analysis",
+    "design",
+    "translation",
+    "learning",
+    "business",
+    "roleplay",
+    "productivity",
+    "general",
+  ]) {
+    assert.ok((byCat.get(cat) ?? 0) >= 15, `分类 ${cat} 内置条目不足：${byCat.get(cat)}`);
+  }
 
   // 1) 设置中确实没有任何模型配置
   let r: JsonRes<any> = await req(base, "GET", "/api/settings");

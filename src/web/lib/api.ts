@@ -541,7 +541,8 @@ export const api = {
     if (download) sp.set("download", "1");
     return apiRequest<{ exportedAt: string; count: number; items: unknown[] }>(`/api/library/export?${sp.toString()}`);
   },
-  seedBuiltinLibrary: () => apiRequest<{ added: number; total: number }>("/api/library/seed-builtin", { method: "POST", body: {} }),
+  seedBuiltinLibrary: (includeCorpus = false) =>
+    apiRequest<{ added: number; total: number }>("/api/library/seed-builtin", { method: "POST", body: { includeCorpus } }),
   clearCrawledLibrary: () => apiRequest<{ deleted: number }>("/api/library/crawled", { method: "DELETE" }),
   listLibraryTags: (limit = 200) => apiRequest<{ tags: Array<{ tag: string; count: number }> }>(`/api/library/tags?limit=${limit}`),
   renameLibraryTag: (from: string, to: string) =>

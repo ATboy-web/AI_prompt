@@ -8,6 +8,7 @@ import { DraftKeys, lsGet, lsRemove, lsSet } from "../lib/storage";
 import { toast, useUiStore } from "../lib/uiStore";
 import { Button, Banner, ConfirmDialog, inputCls, Spinner } from "../components/common";
 import { AppLogo, HeaderPrefs } from "../App";
+import { HelpButton } from "../components/help/HelpCenter";
 import { useI18n } from "../lib/i18n";
 import {
   IconSettings,
@@ -25,7 +26,7 @@ import { relativeTime, absoluteTime, trimPreview } from "../lib/utils";
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
   const openSettings = useUiStore((s) => s.openSettings);
   const settingsOpen = useUiStore((s) => s.settingsOpen);
   const autoContinueHome = useUiStore((s) => s.autoContinueHome);
@@ -322,6 +323,7 @@ export function HomePage() {
             <Button variant="ghost" size="sm" icon={<IconSettings size={16} />} onClick={() => openSettings("models")}>
               模型设置
             </Button>
+            <HelpButton />
             <HeaderPrefs />
           </div>
         </div>
@@ -338,8 +340,9 @@ export function HomePage() {
               </Button>
             }
           >
-            当前使用<strong>内置离线引擎</strong>，不配置任何 API
-            也可直接生成、修改、试跑与使用提示词库；配置大模型后可获得更优质的生成效果。
+            {tr("当前使用")}
+            <strong>{tr("内置离线引擎")}</strong>
+            {tr("，不配置任何 API 也可直接生成、修改、试跑与使用提示词库；配置大模型后可获得更优质的生成效果。")}
           </Banner>
         )}
         {configError && (
@@ -566,6 +569,7 @@ export function HomePage() {
                           className="block max-w-full truncate text-left text-sm font-medium text-slate-900 hover:text-brand-700"
                           onClick={() => navigate(`/s/${s.id}`)}
                           title={s.title}
+                          data-no-i18n
                         >
                           {s.title || "未命名会话"}
                         </button>
@@ -585,7 +589,9 @@ export function HomePage() {
                           {relativeTime(s.updatedAt)}更新
                         </span>
                       </div>
-                      <div className="mt-1 truncate text-xs text-slate-500">{trimPreview(s.rawInputPreview, 80)}</div>
+                      <div className="mt-1 truncate text-xs text-slate-500" data-no-i18n>
+                        {trimPreview(s.rawInputPreview, 80)}
+                      </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-0.5 opacity-80 group-hover:opacity-100">
                       <button

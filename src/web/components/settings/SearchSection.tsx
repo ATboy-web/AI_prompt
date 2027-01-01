@@ -264,7 +264,7 @@ export function SearchSection() {
         <div className="rounded-xl border border-slate-200 bg-white p-3">
           <div className="text-xs text-slate-500">本月搜索调用</div>
           <div className="mt-1 text-xl font-semibold text-slate-900">
-            {usage.calls} <span className="text-xs font-normal text-slate-500">/ {usage.limit} 次</span>
+            {usage.calls} <span className="text-xs font-normal text-slate-500">{`/ ${usage.limit} 次`}</span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3">
@@ -314,10 +314,10 @@ export function SearchSection() {
                       <span className="text-slate-400">未设置</span>
                     )}
                   </span>
-                  <span>每次 {c.maxResults} 条</span>
-                  <span>注入最多 {c.maxContextSources} 条</span>
-                  <span>超时 {c.timeoutMs}ms</span>
-                  <span>月上限 {c.monthlyLimit} 次</span>
+                  <span>{`每次 ${c.maxResults} 条`}</span>
+                  <span>{`注入最多 ${c.maxContextSources} 条`}</span>
+                  <span>{`超时 ${c.timeoutMs}ms`}</span>
+                  <span>{`月上限 ${c.monthlyLimit} 次`}</span>
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">

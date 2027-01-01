@@ -7,6 +7,7 @@ import { api, describeError, openSse } from "../lib/api";
 import { toast, useUiStore } from "../lib/uiStore";
 import { Banner, Button, Spinner, inputCls } from "../components/common";
 import { AppLogo } from "../App";
+import { HelpButton } from "../components/help/HelpCenter";
 import { IconSettings, IconAlert, IconGlobe } from "../components/Icons";
 import { AnalyzingView } from "../components/session/AnalyzingView";
 import { ClarifyView } from "../components/session/ClarifyView";
@@ -405,9 +406,12 @@ export function SessionPage({ forceCompare, forceRunPanel }: { forceCompare?: bo
           <AppLogo compact />
           <span className="truncate text-sm font-medium text-slate-600">{detail?.session.title ?? "会话"}</span>
         </div>
-        <Button variant="ghost" size="sm" icon={<IconSettings size={16} />} onClick={() => openSettings("models")}>
-          模型设置
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="sm" icon={<IconSettings size={16} />} onClick={() => openSettings("models")}>
+            模型设置
+          </Button>
+          <HelpButton />
+        </div>
       </div>
     </header>
   );

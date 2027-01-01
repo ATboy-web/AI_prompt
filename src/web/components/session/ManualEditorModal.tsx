@@ -248,7 +248,7 @@ export function ManualEditorModal({
                   : "text-slate-400"
             }
           >
-            {charCount} / {mode === "whole" ? LIMITS.editorMax : 8000} 字
+            {`${charCount} / ${mode === "whole" ? LIMITS.editorMax : 8000} 字`}
           </span>
         </div>
         {(error || tooLong) && (

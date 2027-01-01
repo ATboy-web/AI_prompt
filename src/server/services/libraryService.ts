@@ -966,8 +966,8 @@ export const BUILTIN_PROMPTS: SaveLibraryInput[] = [
   },
 ];
 
-/** 将内置离线语料（54 条内置示例 + 约 400 条开源语料）导入提示词库；已存在的内容自动跳过 */
-export async function seedBuiltinCorpus(ctx: AppContext, opts: { includeCorpus?: boolean } = {}): Promise<number> {
+/** 将内置离线词库（10 条内置示例 + 150 条精编模板 + 约 450 条开源语料）导入提示词库；已存在的内容自动跳过 */
+export async function seedBuiltinCorpus(ctx: AppContext, opts: { includeCorpus?: boolean; onlyTemplates?: boolean } = {}): Promise<number> {
   let added = 0;
   for (const p of BUILTIN_PROMPTS) {
     const r = await saveLibraryItem(ctx, { ...p, source: "builtin" });
@@ -977,15 +977,18 @@ export async function seedBuiltinCorpus(ctx: AppContext, opts: { includeCorpus?:
     const { BUILTIN_CORPUS } = await import("../crawl/builtinCorpus");
     for (const c of BUILTIN_CORPUS) {
       try {
+        const isTemplate = c.collection === "template";
+        if (opts.onlyTemplates && !isTemplate) continue;
         const r = await saveLibraryItem(ctx, {
           title: c.title,
           contentMd: c.content,
+          summary: c.summary,
           category: c.category,
           tags: c.tags,
           source: "builtin",
-          sourceSite: "内置离线语料",
+          sourceSite: isTemplate ? "内置精编模板" : "内置离线语料",
           sourceTitle: c.title,
-          qualityScore: 78,
+          qualityScore: typeof c.qualityScore === "number" ? c.qualityScore : 78,
         });
         if (r.created) added++;
       } catch {
@@ -1001,20 +1004,24 @@ export async function seedBuiltinPrompts(ctx: AppContext, includeCorpus = false)
   return seedBuiltinCorpus(ctx, { includeCorpus });
 }
 
-/** 首次启动自动装载内置词库（只做一次；之后新版本增加内置语料可再补充缺失的） */
+/** 内置语料版本号：语料扩充后递增，老版本升级时可自动补入新增条目（按内容指纹去重，不改动用户已有内容） */
+export const BUILTIN_SEED_VERSION = 2;
+
+/** 首次启动/版本升级时自动装载或补齐内置词库（按内容去重，不动用户已有数据） */
 export async function ensureBuiltinLibrarySeeded(ctx: AppContext): Promise<number> {
   try {
     const row = ctx.db.get<any>("SELECT value_json FROM app_settings WHERE key = 'builtin_library_seeded'");
-    if (row) return 0;
-    // 仅当词库为空时自动装载，避免覆盖用户已有数据
+    // 旧版本写入的是布尔 true，视为版本 1
+    const seededVersion = row ? Number(JSON.parse(String(row.value_json))) || 1 : 0;
+    if (seededVersion >= BUILTIN_SEED_VERSION) return 0;
     const count = Number(ctx.db.get<{ c: number }>("SELECT COUNT(*) AS c FROM library_items")?.c ?? 0);
-    let added = 0;
-    if (count === 0) added = await seedBuiltinCorpus(ctx, { includeCorpus: true });
+    // 空库：完整装载全部内置内容；已有数据的库（老版本升级）：只补入精编模板，不批量塞入开源语料，也不改动用户数据
+    const added = await seedBuiltinCorpus(ctx, { includeCorpus: true, onlyTemplates: count > 0 });
     ctx.db.run(
       `INSERT INTO app_settings (key, value_json, updated_at) VALUES (?,?,?)
        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`,
       "builtin_library_seeded",
-      JSON.stringify(true),
+      JSON.stringify(BUILTIN_SEED_VERSION),
       nowIso(),
     );
     return added;

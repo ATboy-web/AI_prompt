@@ -16,6 +16,10 @@ interface UiState {
   toasts: ToastItem[];
   settingsOpen: boolean;
   settingsTab: string;
+  /** 使用帮助中心弹窗 */
+  helpOpen: boolean;
+  /** 新手引导（重新查看时由帮助按钮触发） */
+  tourOpen: boolean;
   /** 首页因"未配置模型"打开设置时置位；模型保存后关闭设置并自动继续提交 */
   autoContinueHome: boolean;
   setAutoContinueHome: (v: boolean) => void;
@@ -23,12 +27,18 @@ interface UiState {
   dismissToast: (id: string) => void;
   openSettings: (tab?: string) => void;
   closeSettings: () => void;
+  openHelp: () => void;
+  closeHelp: () => void;
+  openTour: () => void;
+  closeTour: () => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
   toasts: [],
   settingsOpen: false,
   settingsTab: "models",
+  helpOpen: false,
+  tourOpen: false,
   autoContinueHome: false,
   setAutoContinueHome(v) {
     set({ autoContinueHome: v });
@@ -58,6 +68,18 @@ export const useUiStore = create<UiState>((set, get) => ({
   },
   closeSettings() {
     set({ settingsOpen: false });
+  },
+  openHelp() {
+    set({ helpOpen: true });
+  },
+  closeHelp() {
+    set({ helpOpen: false });
+  },
+  openTour() {
+    set({ tourOpen: true, helpOpen: false });
+  },
+  closeTour() {
+    set({ tourOpen: false });
   },
 }));
 

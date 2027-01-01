@@ -5,6 +5,7 @@ import { DEFAULT_PLACEHOLDER_MSG, LIMITS } from "../../../shared/constants";
 import { extractPlaceholders } from "../../../shared/structure";
 import { api, describeError, openSse } from "../../lib/api";
 import { toast } from "../../lib/uiStore";
+import { useI18n } from "../../lib/i18n";
 import { Banner, Button, Modal, Spinner, inputCls } from "../common";
 import { MarkdownView } from "../MarkdownView";
 import { IconPlay, IconStop, IconStar, IconSearch, IconInfo, IconCompare } from "../Icons";
@@ -75,6 +76,7 @@ export function RunPanel({
   versionIncomplete: boolean;
   onClose: () => void;
 }) {
+  const { tr } = useI18n();
   const [configs, setConfigs] = useState<LlmConfig[]>([]);
   const [searchConfigActive, setSearchConfigActive] = useState<SearchConfig | null>(null);
   const [loadingMeta, setLoadingMeta] = useState(true);
@@ -502,7 +504,9 @@ export function RunPanel({
           <>
             {configs.length === 0 && (
               <Banner tone="info">
-                尚未配置 API 模型：将使用<strong>内置离线引擎</strong>试跑（不联网、不产生费用）。配置模型后可获得更高质量的真实试跑效果。
+                {tr("尚未配置 API 模型：将使用")}
+                <strong>{tr("内置离线引擎")}</strong>
+                {tr("试跑（不联网、不产生费用）。配置模型后可获得更高质量的真实试跑效果。")}
               </Banner>
             )}
             {/* 配置区 */}
@@ -618,7 +622,7 @@ export function RunPanel({
                       >
                         {[1, 2, 3].map((n) => (
                           <option key={n} value={n}>
-                            {n} 次
+                            {`${n} 次`}
                           </option>
                         ))}
                       </select>
@@ -736,7 +740,7 @@ export function RunPanel({
                 <ul className="space-y-1 text-xs">
                   {toolTrace.map((t, i) => (
                     <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-600">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">第 {t.round} 轮</span>
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">{`第 ${t.round} 轮`}</span>
                       <span className="font-mono text-[11px] text-slate-500">web_search("{t.query}")</span>
                       <span>
                         {t.error ? (
@@ -749,7 +753,8 @@ export function RunPanel({
                   ))}
                   {activeTool && !activeTool.done && (
                     <li className="flex items-center gap-1.5 text-slate-500">
-                      <Spinner size={11} className="text-brand-600" />第 {activeTool.round} 轮：正在搜索「{activeTool.query}」…
+                      <Spinner size={11} className="text-brand-600" />
+                      {`第 ${activeTool.round} 轮：正在搜索「${activeTool.query}」…`}
                     </li>
                   )}
                 </ul>
@@ -827,8 +832,8 @@ export function RunPanel({
                   </span>
                   {regBusy ? (
                     <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                      <Spinner size={12} className="text-brand-600" /> 正在并行试跑 {multiModels.length} 个模型
-                      {repeats > 1 ? ` × ${repeats} 次` : ""}…
+                      <Spinner size={12} className="text-brand-600" />
+                      {` 正在并行试跑 ${multiModels.length} 个模型${repeats > 1 ? ` × ${repeats} 次` : ""}…`}
                     </span>
                   ) : regResult ? (
                     <span className="text-[11px] text-slate-500">
@@ -1051,7 +1056,7 @@ export function RunPanel({
                             <div className="mb-2 text-[11px] text-slate-500">
                               {r.toolTrace.map((t, i) => (
                                 <div key={i}>
-                                  工具第 {t.round} 轮：web_search("{t.query}") →{" "}
+                                  {`工具第 ${t.round} 轮：web_search("${t.query}") → `}
                                   {t.error ? `失败 ${t.error}` : `${t.resultsCount} 条 / ${fmtDuration(t.latencyMs)}`}
                                 </div>
                               ))}

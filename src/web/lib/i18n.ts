@@ -12,6 +12,7 @@ const DICT: Record<string, { "zh-CN": string; en: string }> = {
   "nav.settings": { "zh-CN": "模型设置", en: "Model Settings" },
   "nav.home": { "zh-CN": "首页", en: "Home" },
   "nav.backHome": { "zh-CN": "返回首页", en: "Back to Home" },
+  "nav.help": { "zh-CN": "使用帮助", en: "Help" },
   "settings.title": { "zh-CN": "设置", en: "Settings" },
   "settings.close": { "zh-CN": "关闭", en: "Close" },
   "settings.tab.models": { "zh-CN": "模型", en: "Models" },
@@ -70,12 +71,19 @@ const initialLang: UiLang = (() => {
   return v === "en" ? "en" : "zh-CN";
 })();
 
+/** 唯一语言状态源：localStorage "pc.lang" + DOM 翻译引擎 + html lang 三处同步 */
 export const useLang = create<LangState>((set) => ({
   lang: initialLang,
   setLang(l) {
+    if (l !== "en" && l !== "zh-CN") l = "zh-CN";
     lsSet("pc.lang", l);
     // 通过运行时 DOM 翻译整页（低开销、无重渲染），而不是让所有组件重新渲染
     applyUiLanguage(l);
+    try {
+      document.documentElement.setAttribute("lang", l);
+    } catch {
+      /* ignore */
+    }
     set({ lang: l });
   },
 }));
@@ -117,12 +125,10 @@ export function trNow(text: string): string {
 /** 启动时应用已保存的语言（由 prefs.ts 的 initTheme 调用） */
 export function initLanguage(): void {
   const l = useLang.getState().lang;
-  if (l === "en") applyUiLanguage("en");
-  else {
-    try {
-      document.documentElement.setAttribute("lang", "zh-CN");
-    } catch {
-      /* ignore */
-    }
+  try {
+    document.documentElement.setAttribute("lang", l);
+  } catch {
+    /* ignore */
   }
+  if (l === "en") applyUiLanguage("en");
 }

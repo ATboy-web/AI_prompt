@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { LlmConfig, ProviderPreset } from "../../../shared/types";
 import { api, describeError } from "../../lib/api";
 import { toast, useUiStore } from "../../lib/uiStore";
+import { useI18n } from "../../lib/i18n";
 import { Banner, Button, Field, Spinner, inputCls } from "../common";
 import { IconEye, IconEyeOff, IconPlus, IconRefresh, IconTrash, IconCheck } from "../Icons";
 import { formatMs } from "../../lib/utils";
@@ -46,6 +47,7 @@ const EMPTY_FORM: FormState = {
 };
 
 export function ModelSection() {
+  const { tr } = useI18n();
   const [configs, setConfigs] = useState<LlmConfig[]>([]);
   const [presets, setPresets] = useState<ProviderPreset[]>([]);
   const [maxConfigs, setMaxConfigs] = useState(5);
@@ -362,8 +364,11 @@ export function ModelSection() {
             </Button>
           }
         >
-          尚未配置 API 模型：应用默认使用<strong>内置离线引擎</strong>，无需填写任何 API Key
-          也能完成分析、生成、修改、试跑与词库管理。配置大模型后可获得更高质量的生成效果（本地 Ollama 等可免 Key）。
+          {tr("尚未配置 API 模型：应用默认使用")}
+          <strong>{tr("内置离线引擎")}</strong>
+          {tr(
+            "，无需填写任何 API Key 也能完成分析、生成、修改、试跑与词库管理。配置大模型后可获得更高质量的生成效果（本地 Ollama 等可免 Key）。",
+          )}
         </Banner>
       )}
       {configs.length >= maxConfigs && !form && (
@@ -567,7 +572,7 @@ export function ModelSection() {
 
           {savedModels.length > 0 && (
             <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-              <div className="mb-1.5 text-xs font-medium text-slate-600">已拉取 {savedModels.length} 个模型（点击填入）：</div>
+              <div className="mb-1.5 text-xs font-medium text-slate-600">{`已拉取 ${savedModels.length} 个模型（点击填入）：`}</div>
               <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto">
                 {savedModels.map((m) => (
                   <button
