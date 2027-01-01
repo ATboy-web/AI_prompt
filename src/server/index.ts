@@ -107,8 +107,15 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
       wildcard: false,
       index: ["index.html"],
       setHeaders(res: any, filePath: string) {
-        if (filePath.endsWith("index.html")) res.setHeader("Cache-Control", "no-cache");
-        else if (/\.(js|css|woff2?|png|svg|ico)$/.test(filePath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        // @fastify/static v10 起 setHeaders 的第一个参数为 FastifyReply（不再是原始 Response）
+        const cache = filePath.endsWith("index.html")
+          ? "no-cache"
+          : /\.(js|css|woff2?|png|svg|ico)$/.test(filePath)
+            ? "public, max-age=31536000, immutable"
+            : null;
+        if (!cache) return;
+        if (typeof res.header === "function") res.header("Cache-Control", cache);
+        else if (typeof res.setHeader === "function") res.setHeader("Cache-Control", cache);
       },
     });
   }
