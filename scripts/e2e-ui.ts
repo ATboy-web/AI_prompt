@@ -58,7 +58,9 @@ async function typeInto(selector: string, text: string, isTextArea = true): Prom
   })()`);
 }
 async function closeDialog() {
-  await js(`(() => { const dlg = document.querySelector('[role=dialog]'); if (!dlg) return; const b = dlg.querySelector('[aria-label="关闭"]'); if (b) b.click(); })()`);
+  await js(
+    `(() => { const dlg = document.querySelector('[role=dialog]'); if (!dlg) return; const b = dlg.querySelector('[aria-label="关闭"]'); if (b) b.click(); })()`,
+  );
 }
 
 async function main() {
@@ -72,8 +74,16 @@ async function main() {
     mockLlm: true,
     mockSearch: true,
   });
-  const post = (u: string, b: unknown) => fetch(server.url + u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
-  await post("/api/settings", { name: "Mock 演示模型", baseUrl: "https://api.deepseek.com", model: "deepseek-chat", apiKey: "sk-mock-1234567890" });
+  const post = (u: string, b: unknown) =>
+    fetch(server.url + u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) =>
+      r.json(),
+    );
+  await post("/api/settings", {
+    name: "Mock 演示模型",
+    baseUrl: "https://api.deepseek.com",
+    model: "deepseek-chat",
+    apiKey: "sk-mock-1234567890",
+  });
   await post("/api/search/settings", { name: "Mock 搜索", provider: "searxng", baseUrl: "http://127.0.0.1:9999" });
 
   win = new BrowserWindow({
@@ -86,15 +96,32 @@ async function main() {
   win.webContents.on("console-message", (event: any) => {
     const msg = event?.message ?? "";
     const level = event?.level;
-    if (level === "error" && msg && !/Security Warning|Permissions-Policy|AdGuard|ERR_FILE_NOT_FOUND.*favicon/.test(msg)) consoleErrors.push(msg);
+    if (level === "error" && msg && !/Security Warning|Permissions-Policy|AdGuard|ERR_FILE_NOT_FOUND.*favicon/.test(msg))
+      consoleErrors.push(msg);
   });
 
   await win.loadURL(server.url);
   await sleep(900);
-  // 语言与主题偏好保存在 localStorage（按用户数据目录持久化）；走查前重置为默认中文/浅色，避免上次遗留设置影响断言
-  await js(`(() => { try { localStorage.setItem("pc.lang", JSON.stringify("zh-CN")); localStorage.setItem("pc.theme", JSON.stringify("light")); } catch {} })()`);
+  // 语言与主题偏好保存在 localStorage（按用户数据目录持久化）；走查前重置为默认中文/浅色
+  await js(
+    `(() => { try { localStorage.setItem("pc.lang", JSON.stringify("zh-CN")); localStorage.setItem("pc.theme", JSON.stringify("light")); localStorage.removeItem("pc.ui.help.seen"); } catch {} })()`,
+  );
   await win.webContents.reload();
   await sleep(900);
+  // 首次启动：新手引导自动弹出（可跳过），跳过即记住不再自动弹出
+  const autoTour = await waitJs(
+    "document.body.innerText.includes('新手引导') && document.body.innerText.includes('跳过引导')",
+    6000,
+    "首次启动自动弹出引导",
+  );
+  record("首次启动自动弹出新手引导", autoTour);
+  if (autoTour) {
+    await js(
+      `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === '跳过引导'); if (b) b.click(); })()`,
+    );
+    await sleep(400);
+    record("跳过引导后标记已看过", await js<boolean>("localStorage.getItem('pc.ui.help.seen') === 'true'"));
+  }
 
   record("首页标题渲染", (await js<string>("document.querySelector('h1')?.innerText || ''")).includes("告诉我你想让 AI 做什么"));
   record("无未配置模型提示条", !(await js<boolean>("document.body.innerText.includes('尚未配置模型，点击前往设置')")));
@@ -129,7 +156,9 @@ async function main() {
     await sleep(350);
     record("提交回答", await clickButtonByText("提交回答", true));
     await sleep(2200);
-    const secondRound = await js<boolean>("document.body.innerText.includes('再确认最后几个问题') || document.body.innerText.includes('第 2/2 轮')");
+    const secondRound = await js<boolean>(
+      "document.body.innerText.includes('再确认最后几个问题') || document.body.innerText.includes('第 2/2 轮')",
+    );
     if (secondRound) {
       await clickButtonByText("全部跳过", true);
       await sleep(600);
@@ -144,15 +173,25 @@ async function main() {
     record("进入生成流程", generating);
   }
 
-  const reviewOk = await waitJs("!!document.querySelector('[aria-label=\"选择模块 role\"]') || document.body.innerText.includes('复制提示词')", 30000, "结果页出现");
+  const reviewOk = await waitJs(
+    "!!document.querySelector('[aria-label=\"选择模块 role\"]') || document.body.innerText.includes('复制提示词')",
+    30000,
+    "结果页出现",
+  );
   record("生成完成并展示结果页", reviewOk);
   await sleep(600);
   record("结构化视图 8 个模块卡片", (await js<number>("document.querySelectorAll('[aria-label^=\"选择模块\"]').length")) === 8);
-  record("标准模块标题展示", await js<boolean>("document.body.innerText.includes('角色与定位') && document.body.innerText.includes('执行步骤与自检')"));
+  record(
+    "标准模块标题展示",
+    await js<boolean>("document.body.innerText.includes('角色与定位') && document.body.innerText.includes('执行步骤与自检')"),
+  );
 
   await clickButtonByText("原文视图", true);
   await sleep(300);
-  record("原文视图渲染完整 Markdown", await js<boolean>("[...document.querySelectorAll('pre')].some(p => p.innerText.includes('## 1. 角色与定位'))"));
+  record(
+    "原文视图渲染完整 Markdown",
+    await js<boolean>("[...document.querySelectorAll('pre')].some(p => p.innerText.includes('## 1. 角色与定位'))"),
+  );
   await clickButtonByText("结构化视图", true);
   await sleep(250);
 
@@ -162,7 +201,12 @@ async function main() {
 
   record("输入自然语言指令", await typeInto("#instruction-input", "加上字数不超过 300 字的限制"));
   await sleep(200);
-  record("发送指令", await js<boolean>(`(() => { const b = document.querySelector('[aria-label="发送修改指令"]'); if (!b || b.disabled) return false; b.click(); return true; })()`));
+  record(
+    "发送指令",
+    await js<boolean>(
+      `(() => { const b = document.querySelector('[aria-label="发送修改指令"]'); if (!b || b.disabled) return false; b.click(); return true; })()`,
+    ),
+  );
   record("指令修改生成 v3", await waitJs("document.body.innerText.includes('v3')", 20000, "版本 v3"));
   await sleep(450);
 
@@ -184,9 +228,19 @@ async function main() {
   await sleep(450);
 
   record("点击对比", await clickButtonByText("对比", true));
-  const compareOpen = await waitJs("document.body.innerText.includes('版本对比') && document.body.innerText.includes('仅显示有差异的模块')", 8000, "对比弹窗");
+  const compareOpen = await waitJs(
+    "document.body.innerText.includes('版本对比') && document.body.innerText.includes('仅显示有差异的模块')",
+    8000,
+    "对比弹窗",
+  );
   await sleep(500);
-  record("对比弹窗展示差异", compareOpen && (await js<boolean>("document.body.innerText.includes('已修改') || document.body.innerText.includes('内容完全一致') || document.body.innerText.includes('无变化')")));
+  record(
+    "对比弹窗展示差异",
+    compareOpen &&
+      (await js<boolean>(
+        "document.body.innerText.includes('已修改') || document.body.innerText.includes('内容完全一致') || document.body.innerText.includes('无变化')",
+      )),
+  );
   record("对比弹窗展示语义化变更摘要", await waitJs("document.body.innerText.includes('语义化变更摘要')", 6000, "语义化变更摘要"));
   await closeDialog();
   await sleep(300);
@@ -195,12 +249,20 @@ async function main() {
   await waitJs("document.body.innerText.includes('试跑提示词')", 8000, "试跑面板");
   await sleep(450);
   await clickButtonByText("开始试跑", true);
-  record("试跑完成并展示回答与用量", await waitJs("document.body.innerText.includes('耗时') && document.body.innerText.includes('tokens')", 20000, "试跑完成"));
+  record(
+    "试跑完成并展示回答与用量",
+    await waitJs("document.body.innerText.includes('耗时') && document.body.innerText.includes('tokens')", 20000, "试跑完成"),
+  );
   await sleep(350);
   // 关闭第一次试跑面板，再创建第二个模型配置后重新打开（重新挂载时加载完整模型列表）
   await closeDialog();
   await sleep(300);
-  const cr = await post("/api/settings", { name: "Mock 对比模型 B", baseUrl: "https://api.moonshot.cn/v1", model: "kimi-k2-0905-preview", apiKey: "sk-mock-b-1234567890" });
+  const cr = await post("/api/settings", {
+    name: "Mock 对比模型 B",
+    baseUrl: "https://api.moonshot.cn/v1",
+    model: "kimi-k2-0905-preview",
+    apiKey: "sk-mock-b-1234567890",
+  });
   if (!cr?.data?.config) console.log("WARN create second model failed", JSON.stringify(cr).slice(0, 160));
   record("重新打开试跑面板", await clickButtonByText("试跑", true));
   await waitJs("document.body.innerText.includes('试跑提示词')", 8000, "试跑面板");
@@ -208,10 +270,15 @@ async function main() {
   record("点击多模型对比切换", await clickButtonByText("多模型对比", false));
   await sleep(300);
   record("切换到多模型对比", await js<boolean>("document.body.innerText.includes('选择要对比的模型')"));
-  await js(`(() => { const checks = [...document.querySelectorAll('input[type=checkbox][aria-label^="选择模型"]')]; checks.forEach(c => { if (!c.checked) c.click(); }); })()`);
+  await js(
+    `(() => { const checks = [...document.querySelectorAll('input[type=checkbox][aria-label^="选择模型"]')]; checks.forEach(c => { if (!c.checked) c.click(); }); })()`,
+  );
   await sleep(250);
   await clickButtonByText("开始多模型对比");
-  record("多模型对比完成并展示各模型回答", await waitJs("document.body.innerText.includes('多模型对比结果') && document.body.innerText.includes('成功')", 20000, "多模型对比结果"));
+  record(
+    "多模型对比完成并展示各模型回答",
+    await waitJs("document.body.innerText.includes('多模型对比结果') && document.body.innerText.includes('成功')", 20000, "多模型对比结果"),
+  );
   await sleep(300);
   await closeDialog();
   await sleep(300);
@@ -219,7 +286,10 @@ async function main() {
   // 返回首页 → 打开设置五个分区
   await js(`(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.includes('← 返回')); if (b) b.click(); })()`);
   await sleep(800);
-  record("返回首页并显示历史会话", await waitJs("document.body.innerText.includes('历史会话') && !document.body.innerText.includes('还没有历史会话')", 8000, "历史会话"));
+  record(
+    "返回首页并显示历史会话",
+    await waitJs("document.body.innerText.includes('历史会话') && !document.body.innerText.includes('还没有历史会话')", 8000, "历史会话"),
+  );
   record("点击模型设置入口", await clickButtonByText("模型设置"));
   await waitJs("document.body.innerText.includes('AI 模型配置')", 8000, "设置抽屉打开");
   await sleep(400);
@@ -229,16 +299,25 @@ async function main() {
   record("设置-搜索分区", await js<boolean>("document.body.innerText.includes('联网搜索配置')"));
   await clickButtonByText("用量", true);
   await sleep(700);
-  record("设置-用量分区", await js<boolean>("document.body.innerText.includes('用量统计') && document.body.innerText.includes('调用次数')"));
+  record(
+    "设置-用量分区",
+    await js<boolean>("document.body.innerText.includes('用量统计') && document.body.innerText.includes('调用次数')"),
+  );
   await clickButtonByText("对外 API", true);
   await sleep(500);
   record("设置-对外 API 分区", await js<boolean>("document.body.innerText.includes('对外 API 服务')"));
   await clickButtonByText("数据与维护", true);
   await sleep(600);
-  record("设置-数据与维护分区", await js<boolean>("document.body.innerText.includes('数据备份、恢复与诊断') && document.body.innerText.includes('运行诊断')"));
+  record(
+    "设置-数据与维护分区",
+    await js<boolean>("document.body.innerText.includes('数据备份、恢复与诊断') && document.body.innerText.includes('运行诊断')"),
+  );
   await clickButtonByText("立即创建快照", true);
   await waitJs("document.body.innerText.includes('已创建的快照')", 8000, "快照创建");
-  record("诊断快照创建成功", await js<boolean>("document.body.innerText.includes('已创建的快照') && document.body.innerText.includes('.db')"));
+  record(
+    "诊断快照创建成功",
+    await js<boolean>("document.body.innerText.includes('已创建的快照') && document.body.innerText.includes('.db')"),
+  );
   await clickButtonByText("资源与关于", true);
   await sleep(450);
   record("设置-资源与关于", await js<boolean>("document.body.innerText.includes('数据与隐私')"));
@@ -252,10 +331,59 @@ async function main() {
   record("浅色主题恢复", await js<boolean>("!document.documentElement.classList.contains('dark')"));
   await clickButtonByText("English", true);
   await sleep(300);
-  record("界面语言切换为 English", await js<boolean>("document.documentElement.lang === 'en' && document.body.innerText.includes('Settings') && document.body.innerText.includes('Data & Maintenance')"));
+  record(
+    "界面语言切换为 English",
+    await js<boolean>(
+      "document.documentElement.lang === 'en' && document.body.innerText.includes('Settings') && document.body.innerText.includes('Data & Maintenance')",
+    ),
+  );
   await clickButtonByText("中文", true);
   await sleep(300);
   record("界面语言切回中文", await js<boolean>("document.documentElement.lang === 'zh-CN' && document.body.innerText.includes('设置')"));
+  // 使用帮助中心：从「资源与关于」打开，含分节与搜索
+  await clickButtonByText("打开帮助中心", true);
+  await sleep(500);
+  const helpOpen = await js<boolean>(
+    "document.body.innerText.includes('帮助中心') && document.body.innerText.includes('快速上手') && document.body.innerText.includes('常见问题') && !!document.querySelector('input[aria-label=\"搜索帮助\"]')",
+  );
+  record("帮助中心可从设置打开", helpOpen);
+  if (helpOpen) {
+    await js(
+      `(() => { const el = document.querySelector('input[aria-label="搜索帮助"]'); const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; s.call(el, 'Skill'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`,
+    );
+    await sleep(400);
+    record(
+      "帮助中心搜索生效",
+      await js<boolean>(
+        "(() => { const dlg = [...document.querySelectorAll('[role=dialog]')].find(d => (d.querySelector('h2')?.innerText || '').includes('帮助中心')); if (!dlg) return false; const nav = dlg.querySelector('nav'); return !!nav && nav.innerText.includes('Skill 工坊') && !nav.innerText.includes('固定 8 模块结构') && !nav.innerText.includes('快捷键'); })()",
+      ),
+    );
+    await js(
+      `(() => { const dlg = document.querySelector('[role=dialog]'); const b = dlg && [...dlg.querySelectorAll('button')].find(x => x.innerText.trim() === '关闭'); if (b) b.click(); })()`,
+    );
+    await sleep(300);
+  }
+  // 新手引导：可重看，含步骤指示与上一步/下一步
+  await js(
+    `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === '重新查看引导'); if (b) b.click(); })()`,
+  );
+  await sleep(500);
+  const tourOpen = await js<boolean>(
+    "document.body.innerText.includes('新手引导') && document.body.innerText.includes('第 1/4 步') && document.body.innerText.includes('跳过引导')",
+  );
+  record("新手引导可重看", tourOpen);
+  if (tourOpen) {
+    await js(
+      `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === '下一步'); if (b) b.click(); })()`,
+    );
+    await sleep(300);
+    record("新手引导可翻页", await js<boolean>("document.body.innerText.includes('第 2/4 步')"));
+    await js(
+      `(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === '跳过引导'); if (b) b.click(); })()`,
+    );
+    await sleep(300);
+    record("新手引导可跳过", await js<boolean>("!document.body.innerText.includes('第 2/4 步')"));
+  }
 
   // 模型保存后自动继续（F01-03）：清空配置后从首页发起
   record("无页面 JS 错误", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
@@ -274,7 +402,10 @@ async function main() {
   app.exit(failed.length === 0 ? 0 : 2);
 }
 
-app.whenReady().then(main).catch((e) => {
-  console.error("UI_SMOKE_CRASH", e);
-  app.exit(1);
-});
+app
+  .whenReady()
+  .then(main)
+  .catch((e) => {
+    console.error("UI_SMOKE_CRASH", e);
+    app.exit(1);
+  });

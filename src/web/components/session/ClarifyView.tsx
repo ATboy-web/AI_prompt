@@ -327,7 +327,7 @@ export function ClarifyView({
               )}
             </div>
             <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">
-              第 {round}/{LIMITS.maxClarifyRounds} 轮
+              {`第 ${round}/${LIMITS.maxClarifyRounds} 轮`}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-start gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
@@ -338,10 +338,8 @@ export function ClarifyView({
           </div>
           {round === 1 && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-              <span>
-                信息充分度 {analysis.score}% · 需要确认 {questions.length} 件事
-              </span>
-              {analysis.ambiguities?.length > 0 && <span>· 发现 {analysis.ambiguities.length} 处可能的不同理解</span>}
+              <span>{`信息充分度 ${analysis.score}% · 需要确认 ${questions.length} 件事`}</span>
+              {analysis.ambiguities?.length > 0 && <span>{`· 发现 ${analysis.ambiguities.length} 处可能的不同理解`}</span>}
             </div>
           )}
         </div>

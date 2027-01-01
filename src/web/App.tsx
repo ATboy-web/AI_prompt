@@ -3,13 +3,15 @@ import React, { Component, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { Toaster, Button } from "./components/common";
 import { SettingsDrawer } from "./components/settings/SettingsDrawer";
+import { HelpCenter } from "./components/help/HelpCenter";
+import { AutoTourOnce, GuidedTour } from "./components/help/GuidedTour";
 import { HomePage } from "./pages/HomePage";
 import { SessionPage } from "./pages/SessionPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { SkillWorkshopPage } from "./pages/SkillWorkshopPage";
 import { IconAlert, IconSparkle, IconGlobe } from "./components/Icons";
 import { usePrefs, nextTheme } from "./lib/prefs";
-import { useI18n } from "./lib/i18n";
+import { useI18n, useLang } from "./lib/i18n";
 import { useUiStore } from "./lib/uiStore";
 
 class ErrorBoundary extends Component<{ children: React.ReactNode }, { error: Error | null }> {
@@ -51,7 +53,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { error: Er
 function AppShell() {
   const settingsOpen = useUiStore((s) => s.settingsOpen);
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900" data-ui-lang={usePrefs((s) => s.lang)}>
+    <div className="min-h-screen bg-slate-50 text-slate-900" data-ui-lang={useLang((s) => s.lang)}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/s/:sessionId" element={<SessionPage />} />
@@ -62,6 +64,9 @@ function AppShell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {settingsOpen && <SettingsDrawer />}
+      <HelpCenter />
+      <GuidedTour />
+      <AutoTourOnce />
       <Toaster />
     </div>
   );
@@ -107,28 +112,28 @@ export function AppLogo({ compact = false }: { compact?: boolean }) {
 export function HeaderPrefs() {
   const theme = usePrefs((s) => s.theme);
   const setTheme = usePrefs((s) => s.setTheme);
-  const lang = usePrefs((s) => s.lang);
-  const { setLang, t } = useI18n();
+  const { lang, setLang, t, tr } = useI18n();
   const resolved = usePrefs((s) => s.resolvedTheme)();
+  const themeLabel = theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统";
   return (
     <span className="inline-flex items-center gap-1">
       <button
         type="button"
         onClick={() => setTheme(nextTheme(theme))}
         className="rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-        title={`${t("theme.toggle")}（${theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统"} → 点击切换）`}
+        title={tr(`${t("theme.toggle")}（${themeLabel} → 点击切换）`)}
         aria-label={t("theme.toggle")}
       >
-        {resolved === "dark" ? "深色" : "浅色"}
-        {theme === "system" ? " · 自动" : ""}
+        {tr(resolved === "dark" ? "深色" : "浅色")}
+        {theme === "system" ? tr(" · 自动") : ""}
       </button>
       <button
         type="button"
         data-no-i18n
         onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}
         className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-        title={lang === "en" ? "切换到中文界面" : "Switch to English UI"}
-        aria-label="界面语言"
+        title={tr(lang === "en" ? "切换到中文界面" : "Switch to English UI")}
+        aria-label={t("appearance.lang")}
       >
         <IconGlobe size={12} /> {lang === "en" ? "EN" : "中文"}
       </button>

@@ -34,6 +34,7 @@ export const DraftKeys = {
   referenceHidden: "pc.ui.reference.hidden",
   searchNoticeSeen: "pc.ui.search.notice.seen",
   guideDismissed: "pc.ui.model.guide.dismissed",
+  helpSeen: "pc.ui.help.seen",
 };
 
 export interface EditDraft {

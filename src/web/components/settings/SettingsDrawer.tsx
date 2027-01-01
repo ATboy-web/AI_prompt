@@ -30,9 +30,9 @@ export function SettingsDrawer() {
   const [narrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 900);
   const theme = usePrefs((st) => st.theme);
   const setTheme = usePrefs((st) => st.setTheme);
-  const lang = usePrefs((st) => st.lang);
-  const setLang = usePrefs((st) => st.setLang);
   const i18n = useI18n();
+  const lang = i18n.lang;
+  const setLang = i18n.setLang;
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();

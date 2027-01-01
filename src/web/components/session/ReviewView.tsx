@@ -856,7 +856,7 @@ export function ReviewView({ detail, onReload, onStartGenerate, generating, onBa
                       )}
                       {selected && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">已选</span>}
                       <span className="ml-auto flex items-center gap-1">
-                        <span className="mr-1 text-[11px] text-slate-400">{bodyChars} 字</span>
+                        <span className="mr-1 text-[11px] text-slate-400">{`${bodyChars} 字`}</span>
                         <CopyButton text={m.body} label="复制" />
                         <Button
                           size="sm"
@@ -908,7 +908,7 @@ export function ReviewView({ detail, onReload, onStartGenerate, generating, onBa
                 parsedModules.unknown.map((u, i) => (
                   <div key={`u-${i}`} className="rounded-xl border border-dashed border-amber-300 bg-amber-50/40">
                     <div className="flex items-center justify-between px-3.5 py-2">
-                      <span className="text-sm font-semibold text-amber-900">未识别模块：{u.title}</span>
+                      <span className="text-sm font-semibold text-amber-900">{`未识别模块：${u.title}`}</span>
                       <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">未识别模块</span>
                     </div>
                     <pre className="whitespace-pre-wrap break-words border-t border-amber-100 px-3.5 py-2.5 font-sans text-sm leading-relaxed text-slate-700">
@@ -940,7 +940,7 @@ export function ReviewView({ detail, onReload, onStartGenerate, generating, onBa
             title={
               <span className="inline-flex items-center gap-1.5">
                 <IconInfo size={14} /> 查看需求简报
-                {detail.brief && <span className="text-xs font-normal text-slate-400">（Brief v{detail.brief.version} · 只读）</span>}
+                {detail.brief && <span className="text-xs font-normal text-slate-400">{`（Brief v${detail.brief.version} · 只读）`}</span>}
               </span>
             }
             defaultOpen={false}
@@ -1018,7 +1018,7 @@ export function ReviewView({ detail, onReload, onStartGenerate, generating, onBa
                       <div>
                         <span className="font-medium">AI 需要确认：</span>
                         {instructionClarify.question}
-                        <span className="ml-1 text-amber-700/70">（第 {instructionClarify.attempt}/2 次）</span>
+                        <span className="ml-1 text-amber-700/70">{`（第 ${instructionClarify.attempt}/2 次）`}</span>
                       </div>
                     </div>
                     {instructionClarify.attempt >= 2 ? (
@@ -1098,7 +1098,7 @@ export function ReviewView({ detail, onReload, onStartGenerate, generating, onBa
                   <span className="text-xs font-medium text-slate-600">快捷操作</span>
                   {selectedModules.size > 0 ? (
                     <span className="inline-flex items-center gap-1 text-[11px] text-brand-700">
-                      将应用到所选 {selectedModules.size} 个模块
+                      {`将应用到所选 ${selectedModules.size} 个模块`}
                       <button type="button" className="underline hover:text-brand-900" onClick={() => setSelectedModules(new Set())}>
                         改回全部
                       </button>

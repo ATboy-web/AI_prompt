@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppLogo, HeaderPrefs } from "../App";
+import { HelpButton } from "../components/help/HelpCenter";
 import { useI18n } from "../lib/i18n";
 import { Banner, Button, ConfirmDialog, CopyButton, Field, Modal, Spinner, inputCls } from "../components/common";
 import {
@@ -90,7 +91,12 @@ export function LibraryPage() {
 
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
-  const [stats, setStats] = useState<{ total: number; bySource: Record<string, number>; favorites: number } | null>(null);
+  const [stats, setStats] = useState<{
+    total: number;
+    bySource: Record<string, number>;
+    byCategory: Array<{ category: string; count: number }>;
+    favorites: number;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [debouncedQ, setDebouncedQ] = useState("");
@@ -170,7 +176,7 @@ export function LibraryPage() {
       });
       setItems(r.items as Item[]);
       setTotal(r.total);
-      setStats({ total: r.stats.total, bySource: r.stats.bySource, favorites: r.stats.favorites });
+      setStats({ total: r.stats.total, bySource: r.stats.bySource, byCategory: r.stats.byCategory ?? [], favorites: r.stats.favorites });
       setSearchEngine(r.searchEngine ?? "");
     } catch (e) {
       setError(describeError(e).message);
@@ -426,13 +432,15 @@ export function LibraryPage() {
     }
   };
 
-  const seedBuiltin = async () => {
+  const seedBuiltin = async (includeCorpus = false) => {
     if (seeding) return;
     setSeeding(true);
     try {
-      const r = await api.seedBuiltinLibrary();
-      toast.success(r.added > 0 ? `已装载 ${r.added} 条内置示例提示词（库中共 ${r.total} 条）` : "内置示例提示词已全部存在（未重复添加）");
+      const r = await api.seedBuiltinLibrary(includeCorpus);
+      const label = includeCorpus ? "内置模板与离线语料" : "内置示例提示词";
+      toast.success(r.added > 0 ? `已装载 ${r.added} 条${label}（库中共 ${r.total} 条）` : `${label}已全部存在（未重复添加）`);
       await load();
+      await loadTags();
     } catch (e) {
       toast.error(describeError(e).message);
     } finally {
@@ -607,6 +615,7 @@ export function LibraryPage() {
             <Button variant="ghost" size="sm" icon={<IconSettings size={15} />} onClick={() => openSettings("models")}>
               模型设置
             </Button>
+            <HelpButton />
             <HeaderPrefs />
           </div>
         </div>
@@ -642,7 +651,7 @@ export function LibraryPage() {
 
         {/* 统计条 */}
         <div className="mt-4 grid gap-2 sm:grid-cols-4">
-          <StatCard label="提示词总数" value={stats ? String(stats.total) : "—"} />
+          <StatCard label="提示词总数" value={stats ? String(stats.total) : "—"} sub="内置模板、开源语料与个人收藏" />
           <StatCard label="外部抓取" value={stats ? String(stats.bySource?.crawled ?? 0) : "—"} sub="来自内置来源抓取的导航站/仓库" />
           <StatCard
             label="本应用生成 / 手动保存"
@@ -650,6 +659,50 @@ export function LibraryPage() {
           />
           <StatCard label="已收藏" value={stats ? String(stats.favorites) : "—"} />
         </div>
+
+        {/* 分类概览：一眼看清 10 大分类的数量，点击即按分类筛选 */}
+        {stats && stats.total > 0 && (
+          <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-700">按分类浏览</span>
+              <span className="text-[11px] text-slate-400">{`共 ${cats.length} 个分类 · 点击可筛选`}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCategory("all")}
+                aria-pressed={category === "all"}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs transition-colors ${
+                  category === "all"
+                    ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:bg-brand-50/60"
+                }`}
+              >
+                全部分类
+                <span className="rounded bg-slate-100 px-1 text-[10px] text-slate-500">{stats.total}</span>
+              </button>
+              {cats.map((c) => {
+                const n = stats.byCategory.find((x) => x.category === c.id)?.count ?? 0;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setCategory(c.id)}
+                    aria-pressed={category === c.id}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs transition-colors ${
+                      category === c.id
+                        ? "border-brand-300 bg-brand-50 font-medium text-brand-700"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:bg-brand-50/60"
+                    }`}
+                  >
+                    {c.label}
+                    <span className="rounded bg-slate-100 px-1 text-[10px] text-slate-500">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* 搜索与筛选 */}
         <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
@@ -786,7 +839,10 @@ export function LibraryPage() {
               </p>
               {activeFilters === 0 && (
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <Button variant="primary" loading={seeding} onClick={() => void seedBuiltin()}>
+                  <Button variant="primary" loading={seeding} onClick={() => void seedBuiltin(true)}>
+                    一键装载内置模板与语料
+                  </Button>
+                  <Button loading={seeding} onClick={() => void seedBuiltin(false)}>
                     装载内置示例（10 条）
                   </Button>
                   <Button onClick={() => navigate("/skills")}>去 Skill 工坊抓取提示词</Button>
@@ -804,9 +860,7 @@ export function LibraryPage() {
           ) : (
             <>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                <span>
-                  共 {total} 条{activeFilters > 0 ? "（已筛选）" : ""} · 第 {currentPage + 1}/{pageMax + 1} 页
-                </span>
+                <span>{`共 ${total} 条${activeFilters > 0 ? "（已筛选）" : ""} · 第 ${currentPage + 1}/${pageMax + 1} 页`}</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {loading && (
                     <span className="inline-flex items-center gap-1 text-slate-400">
@@ -822,7 +876,7 @@ export function LibraryPage() {
                       >
                         {allPageSelected ? "取消本页全选" : `全选本页（${items.length}）`}
                       </button>
-                      <span className="text-[11px] text-brand-700">已选 {selectedIds.size} 条</span>
+                      <span className="text-[11px] text-brand-700">{`已选 ${selectedIds.size} 条`}</span>
                       <button
                         type="button"
                         className="rounded-md border border-slate-200 px-2 py-0.5 text-[11px] text-slate-700 hover:bg-slate-50"
@@ -845,7 +899,7 @@ export function LibraryPage() {
               </div>
               {selectMode && selectedIds.size > 0 && (
                 <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/60 px-2.5 py-1.5 text-xs">
-                  <span className="font-medium text-brand-800">对已选的 {selectedIds.size} 条：</span>
+                  <span className="font-medium text-brand-800">{`对已选的 ${selectedIds.size} 条：`}</span>
                   <Button size="sm" variant="ghost" loading={batchBusy} onClick={() => void batchFavorite(true)}>
                     收藏
                   </Button>
@@ -885,9 +939,7 @@ export function LibraryPage() {
                   <Button size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
                     上一页
                   </Button>
-                  <span className="text-xs text-slate-500">
-                    第 {currentPage + 1} / {pageMax + 1} 页
-                  </span>
+                  <span className="text-xs text-slate-500">{`第 ${currentPage + 1} / ${pageMax + 1} 页`}</span>
                   <Button size="sm" disabled={offset + PAGE_SIZE >= total || loading} onClick={() => setOffset(offset + PAGE_SIZE)}>
                     下一页
                   </Button>
@@ -900,7 +952,10 @@ export function LibraryPage() {
         {/* 底部管理区 */}
         <div className="mt-6 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-500">
           <span className="font-medium text-slate-700">批量/维护：</span>
-          <Button size="sm" variant="ghost" loading={seeding} onClick={() => void seedBuiltin()}>
+          <Button size="sm" variant="ghost" loading={seeding} onClick={() => void seedBuiltin(true)}>
+            装载内置模板与语料
+          </Button>
+          <Button size="sm" variant="ghost" loading={seeding} onClick={() => void seedBuiltin(false)}>
             装载内置示例
           </Button>
           <Button size="sm" variant="ghost" onClick={() => void openDuplicates()} disabled={total === 0}>
@@ -919,7 +974,7 @@ export function LibraryPage() {
             按条件删除…
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setConfirmClearCrawled(true)} disabled={(stats?.bySource?.crawled ?? 0) === 0}>
-            清空外部抓取（{stats?.bySource?.crawled ?? 0}）
+            {`清空外部抓取（${stats?.bySource?.crawled ?? 0}）`}
           </Button>
           <Button
             size="sm"
@@ -1040,23 +1095,27 @@ export function LibraryPage() {
           <div className="space-y-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base font-semibold text-slate-900">{viewing.title}</h3>
+                <h3 className="text-base font-semibold text-slate-900" data-no-i18n>
+                  {viewing.title}
+                </h3>
                 <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${sourceCls(viewing.source)}`}>
                   {sourceLabel(viewing.source)}
                 </span>
                 <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
-                  质量分 {Math.round(viewing.qualityScore)}
+                  {`质量分 ${Math.round(viewing.qualityScore)}`}
                 </span>
                 <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
                   {viewing.lang === "en" ? "English" : "中文"}
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                <span>分类：{catLabel(viewing.category)}</span>
-                {viewing.tags.length > 0 && <span>标签：{viewing.tags.map((t) => `#${t}`).join(" ")}</span>}
-                <span>
-                  使用 {viewing.usedCount} 次 · 更新于 {relativeTime(viewing.updatedAt)}
-                </span>
+                <span>{`分类：${catLabel(viewing.category)}`}</span>
+                {viewing.tags.length > 0 && (
+                  <span>
+                    标签：<span data-no-i18n>{viewing.tags.map((t) => `#${t}`).join(" ")}</span>
+                  </span>
+                )}
+                <span>{`使用 ${viewing.usedCount} 次 · 更新于 ${relativeTime(viewing.updatedAt)}`}</span>
                 {viewing.sourceUrl && (
                   <a
                     className="text-brand-700 underline underline-offset-2"
@@ -1068,10 +1127,16 @@ export function LibraryPage() {
                     来源链接
                   </a>
                 )}
-                {viewing.sourceSite && <span>来源：{viewing.sourceSite}</span>}
+                {viewing.sourceSite && (
+                  <span>
+                    来源：<span data-no-i18n>{viewing.sourceSite}</span>
+                  </span>
+                )}
               </div>
               {viewing.summary && (
-                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">{viewing.summary}</p>
+                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600" data-no-i18n>
+                  {viewing.summary}
+                </p>
               )}
             </div>
             <div className="rounded-xl border border-slate-200 bg-white">
@@ -1079,7 +1144,10 @@ export function LibraryPage() {
                 <span className="text-xs font-medium text-slate-500">完整正文</span>
                 <CopyButton text={viewing.contentMd} label="复制正文" />
               </div>
-              <pre className="max-h-[46vh] overflow-auto whitespace-pre-wrap break-words p-3 font-sans text-sm leading-relaxed text-slate-800">
+              <pre
+                className="max-h-[46vh] overflow-auto whitespace-pre-wrap break-words p-3 font-sans text-sm leading-relaxed text-slate-800"
+                data-no-i18n
+              >
                 {viewing.contentMd}
               </pre>
             </div>
@@ -1180,12 +1248,14 @@ export function LibraryPage() {
           />
           <div className="flex items-center justify-between text-[11px] text-slate-400">
             <span>最多单次 1000 条；单条正文 10–50000 字；超大文件请拆分导入</span>
-            <span>{importText.length.toLocaleString()} 字符</span>
+            <span>{`${importText.length.toLocaleString()} 字符`}</span>
           </div>
           {importResult && (
             <Banner tone={importResult.added > 0 ? "success" : importResult.errors.length > 0 ? "warning" : "info"}>
-              导入结果：新增 {importResult.added} 条 · 重复 {importResult.duplicates} 条 · 跳过 {importResult.skipped} 条
-              {importResult.errors.length > 0 && <div className="mt-1 text-xs">问题示例：{importResult.errors.slice(0, 3).join("；")}</div>}
+              {`导入结果：新增 ${importResult.added} 条 · 重复 ${importResult.duplicates} 条 · 跳过 ${importResult.skipped} 条`}
+              {importResult.errors.length > 0 && (
+                <div className="mt-1 text-xs" data-no-i18n>{`问题示例：${importResult.errors.slice(0, 3).join("；")}`}</div>
+              )}
             </Banner>
           )}
         </div>
@@ -1255,7 +1325,7 @@ export function LibraryPage() {
             >
               重命名标签
             </Button>
-            <span className="text-[11px] text-slate-400">共 {allTags.length} 个标签</span>
+            <span className="text-[11px] text-slate-400">{`共 ${allTags.length} 个标签`}</span>
           </div>
           <div className="max-h-40 overflow-y-auto rounded-lg border border-slate-200 p-2">
             <div className="flex flex-wrap gap-1.5">
@@ -1291,7 +1361,7 @@ export function LibraryPage() {
               关闭
             </Button>
             <Button variant="danger" disabled={dupLoading || dupTotal === 0 || dupPurgeBusy} onClick={() => setConfirmPurge(true)}>
-              清理 {dupTotal} 条重复（保留最早一条）
+              {`清理 ${dupTotal} 条重复（保留最早一条）`}
             </Button>
           </>
         }
@@ -1305,22 +1375,25 @@ export function LibraryPage() {
         ) : (
           <div className="space-y-2">
             <p className="text-xs text-slate-500">
-              {dupGroups.length} 组重复，共 {dupTotal} 条可清理；每组保留创建时间最早的一条，其余删除。
+              {`${dupGroups.length} 组重复，共 ${dupTotal} 条可清理；每组保留创建时间最早的一条，其余删除。`}
             </p>
             {dupGroups.slice(0, 30).map((g) => (
               <div key={g.keptId} className="rounded-lg border border-slate-200 p-2 text-xs">
-                <div className="font-medium text-slate-700">保留：{g.keptTitle}</div>
+                <div className="font-medium text-slate-700">
+                  保留：<span data-no-i18n>{g.keptTitle}</span>
+                </div>
                 <ul className="mt-1 space-y-0.5 text-[11px] text-slate-500">
                   {g.duplicates.slice(0, 8).map((d) => (
                     <li key={d.id} className="truncate">
-                      • {d.title}（{d.source} · {relativeTime(d.createdAt)}）
+                      • <span data-no-i18n>{d.title}</span>
+                      {`（${d.source} · ${relativeTime(d.createdAt)}）`}
                     </li>
                   ))}
-                  {g.duplicates.length > 8 && <li>… 另有 {g.duplicates.length - 8} 条</li>}
+                  {g.duplicates.length > 8 && <li>{`… 另有 ${g.duplicates.length - 8} 条`}</li>}
                 </ul>
               </div>
             ))}
-            {dupGroups.length > 30 && <div className="text-[11px] text-slate-400">仅展示前 30 组，实际共 {dupGroups.length} 组。</div>}
+            {dupGroups.length > 30 && <div className="text-[11px] text-slate-400">{`仅展示前 30 组，实际共 ${dupGroups.length} 组。`}</div>}
           </div>
         )}
         <ConfirmDialog
@@ -1441,7 +1514,7 @@ function ItemCard({
             />
           )}
           <button type="button" className="min-w-0 text-left" onClick={onOpen}>
-            <div className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-brand-700" title={item.title}>
+            <div className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-brand-700" title={item.title} data-no-i18n>
               {item.title}
             </div>
           </button>
@@ -1456,13 +1529,15 @@ function ItemCard({
           <IconStar size={14} filled={item.isFavorite} />
         </button>
       </div>
-      <p className="mt-1.5 line-clamp-2 min-h-[2.4em] break-words text-xs leading-relaxed text-slate-500">{item.summary || "（无摘要）"}</p>
+      <p className="mt-1.5 line-clamp-2 min-h-[2.4em] break-words text-xs leading-relaxed text-slate-500">
+        <span data-no-i18n>{item.summary || "（无摘要）"}</span>
+      </p>
       <div className="mt-2 flex flex-wrap items-center gap-1">
         <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{catLabel}</span>
         <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${sourceCls}`}>{sourceLabel}</span>
-        <span className="rounded bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-400">质 {Math.round(item.qualityScore)}</span>
+        <span className="rounded bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-400">{`质 ${Math.round(item.qualityScore)}`}</span>
         {item.tags.slice(0, 2).map((t) => (
-          <span key={t} className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700">
+          <span key={t} className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700" data-no-i18n>
             #{t}
           </span>
         ))}
@@ -1470,7 +1545,8 @@ function ItemCard({
       </div>
       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
         <span className="min-w-0 truncate text-[11px] text-slate-400" title={item.sourceSite ?? ""}>
-          {item.sourceSite ?? "—"} · {item.charCount} 字 · {absoluteTime(item.updatedAt).slice(5, 10)}
+          <span data-no-i18n>{item.sourceSite ?? "—"}</span>
+          {` · ${item.charCount} 字 · ${absoluteTime(item.updatedAt).slice(5, 10)}`}
         </span>
         <button
           type="button"

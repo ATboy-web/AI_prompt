@@ -164,8 +164,8 @@ export function VersionTimeline({
                     </div>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-400">
-                    {v.changedModules.length > 0 ? <span>改动了：{changedLabels}</span> : <span>初始版本</span>}
-                    {v.warnings.length > 0 && <span className="text-amber-600">提示 {v.warnings.length} 条</span>}
+                    {v.changedModules.length > 0 ? <span>{`改动了：${changedLabels}`}</span> : <span>初始版本</span>}
+                    {v.warnings.length > 0 && <span className="text-amber-600">{`提示 ${v.warnings.length} 条`}</span>}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1">
                     <button
@@ -215,7 +215,7 @@ export function VersionTimeline({
         {versions.length > limit && !expanded && (
           <div className="mt-2 text-center">
             <button type="button" className="text-xs text-brand-700 underline hover:text-brand-800" onClick={() => setExpanded(true)}>
-              展开全部 {versions.length} 个版本（仅展示最近 {LIMITS.maxVersionsPerSession} 个）
+              {`展开全部 ${versions.length} 个版本（仅展示最近 ${LIMITS.maxVersionsPerSession} 个）`}
             </button>
           </div>
         )}

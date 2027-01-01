@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppLogo, HeaderPrefs } from "../App";
+import { HelpButton } from "../components/help/HelpCenter";
 import { Banner, Button, ConfirmDialog, CopyButton, Field, Modal, Spinner, inputCls } from "../components/common";
 import {
   IconArrowLeft,
@@ -631,7 +632,7 @@ export function SkillWorkshopPage() {
           </div>
           <div className="flex items-center gap-1.5">
             <Button variant="ghost" size="sm" icon={<IconSparkle size={15} />} onClick={() => navigate("/library")}>
-              提示词库（{libStats?.total ?? "…"}）
+              {`提示词库（${libStats?.total ?? "…"}）`}
             </Button>
             <Button variant="ghost" size="sm" icon={<IconArrowLeft size={15} />} onClick={() => navigate("/")}>
               返回首页
@@ -639,6 +640,7 @@ export function SkillWorkshopPage() {
             <Button variant="ghost" size="sm" icon={<IconSettings size={15} />} onClick={() => openSettings("models")}>
               模型设置
             </Button>
+            <HelpButton />
             <HeaderPrefs />
           </div>
         </div>
@@ -688,7 +690,7 @@ export function SkillWorkshopPage() {
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-slate-900">抓取来源（{sources.length}）</h2>
+                  <h2 className="text-[15px] font-semibold text-slate-900">{`抓取来源（${sources.length}）`}</h2>
                   <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
                     内置 4 个提示词站点/仓库 + 内置离线语料。抓取仅请求你在来源中配置的 https
                     地址，遵守限速与超时，内容清洗去重后写入本地提示词库（来源标记「外部抓取」），可随时清空。
@@ -746,7 +748,9 @@ export function SkillWorkshopPage() {
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-sm font-semibold text-slate-900">{s.name}</span>
+                              <span className="text-sm font-semibold text-slate-900" data-no-i18n>
+                                {s.name}
+                              </span>
                               <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
                                 {KIND_LABEL[s.kind] ?? s.kind}
                               </span>
@@ -766,7 +770,7 @@ export function SkillWorkshopPage() {
                                       : s.lastStatus === "cancelled"
                                         ? "已取消"
                                         : s.lastStatus}{" "}
-                                  · 新增 {s.lastItemCount} 条
+                                  {`· 新增 ${s.lastItemCount} 条`}
                                 </span>
                               )}
                             </div>
@@ -778,7 +782,7 @@ export function SkillWorkshopPage() {
                               </div>
                             )}
                             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
-                              <span>单次上限 {s.maxItems} 条</span>
+                              <span>{`单次上限 ${s.maxItems} 条`}</span>
                               <span>限速 {s.delayMs}ms</span>
                               <span>超时 {s.timeoutMs}ms</span>
                               <span>并发 {s.concurrency ?? 3} 页</span>
@@ -871,7 +875,7 @@ export function SkillWorkshopPage() {
                       onClick={() => runCrawl()}
                       disabled={progress.running || sources.length === 0 || selected.size === 0}
                     >
-                      抓取所选来源（{selected.size}）
+                      {`抓取所选来源（${selected.size}）`}
                     </Button>
                     {progress.running && (
                       <Button variant="danger" icon={<IconStop size={13} />} onClick={stopCrawl}>
@@ -893,7 +897,7 @@ export function SkillWorkshopPage() {
                       }}
                       disabled={progress.running || enabledCount === 0}
                     >
-                      选中已启用（{enabledCount}）
+                      {`选中已启用（${enabledCount}）`}
                     </Button>
                   </div>
                 </div>
@@ -914,15 +918,16 @@ export function SkillWorkshopPage() {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     {progress.running && (
                       <span className="inline-flex items-center gap-1.5 font-medium text-brand-700">
-                        <Spinner size={13} /> 正在抓取{progress.currentSource ? `：${progress.currentSource}` : "…"}
+                        <Spinner size={13} /> {`正在抓取${progress.currentSource ? `：${progress.currentSource}` : "…"}`}
                       </span>
                     )}
                     {!progress.running && <span className="font-medium text-slate-700">抓取日志</span>}
                     <span className="text-slate-500">
-                      页面 {progress.pages} · 发现 {progress.found} · 新增 <strong className="text-emerald-700">{progress.added}</strong> ·
-                      重复 {progress.duplicates} · 跳过 {progress.skipped}
+                      {`页面 ${progress.pages} · 发现 ${progress.found} · 新增 `}
+                      <strong className="text-emerald-700">{progress.added}</strong>
+                      {` · 重复 ${progress.duplicates} · 跳过 ${progress.skipped}`}
                     </span>
-                    {progress.failures > 0 && <span className="text-amber-700">失败来源 {progress.failures}</span>}
+                    {progress.failures > 0 && <span className="text-amber-700">{`失败来源 ${progress.failures}`}</span>}
                   </div>
                   <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-slate-600">
                     {logs.join("\n")}
@@ -934,7 +939,7 @@ export function SkillWorkshopPage() {
             {/* 抓取记录 */}
             <div className="rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 px-3 py-2.5 text-sm font-semibold text-slate-800">
-                最近抓取记录{warningsHint(runs)}
+                {`最近抓取记录${warningsHint(runs)}`}
               </div>
               {runs.length === 0 ? (
                 <div className="px-3 py-5 text-center text-xs text-slate-400">还没有抓取记录。勾选来源后点击“抓取所选来源”。</div>
@@ -1001,7 +1006,9 @@ export function SkillWorkshopPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-[15px] font-semibold text-slate-900">从提示词库挑选内容</h2>
                   <span className="text-xs text-slate-500">
-                    当前会打包 <strong className="text-brand-700">{previewItems.length}</strong> 条（最多 {Math.round(buildLimit)} 条）
+                    {`当前会打包 `}
+                    <strong className="text-brand-700">{previewItems.length}</strong>
+                    {` 条（最多 ${Math.round(buildLimit)} 条）`}
                   </span>
                 </div>
                 {(!libStats || libStats.total === 0) && (
@@ -1097,7 +1104,7 @@ export function SkillWorkshopPage() {
               <div className="rounded-2xl border border-slate-200 bg-white">
                 <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
                   <span className="text-sm font-semibold text-slate-800">
-                    将被打包的提示词（前 {Math.min(24, previewItems.length)} 条预览）
+                    {`将被打包的提示词（前 ${Math.min(24, previewItems.length)} 条预览）`}
                   </span>
                   {previewBusy && (
                     <span className="inline-flex items-center gap-1 text-xs text-slate-400">
@@ -1115,7 +1122,9 @@ export function SkillWorkshopPage() {
                       <li key={it.id} className="flex items-start gap-2 px-3 py-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm font-medium text-slate-800">{it.title}</span>
+                            <span className="text-sm font-medium text-slate-800" data-no-i18n>
+                              {it.title}
+                            </span>
                             <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
                               {CATS[it.category] ?? it.category}
                             </span>
@@ -1137,7 +1146,7 @@ export function SkillWorkshopPage() {
                 )}
                 {previewItems.length > 24 && (
                   <div className="border-t border-slate-100 px-3 py-1.5 text-center text-[11px] text-slate-400">
-                    … 其余 {previewItems.length - 24} 条同样会打包进 Skill
+                    {`… 其余 ${previewItems.length - 24} 条同样会打包进 Skill`}
                   </div>
                 )}
               </div>
@@ -1213,7 +1222,7 @@ export function SkillWorkshopPage() {
                     onClick={() => void createSkill()}
                     disabled={previewItems.length === 0}
                   >
-                    生成 Skill（打包 {previewItems.length} 条）
+                    {`生成 Skill（打包 ${previewItems.length} 条）`}
                   </Button>
                   <p className="text-[11px] leading-relaxed text-slate-400">
                     提示词来自公开导航站与开源仓库时，请遵守原站许可；SKILL.md 与 references/sources.md 会自动附上来源清单。
@@ -1225,10 +1234,12 @@ export function SkillWorkshopPage() {
                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-emerald-900">已生成：{createdSkill.name}</div>
+                      <div className="text-sm font-semibold text-emerald-900">
+                        已生成：<span data-no-i18n>{createdSkill.name}</span>
+                      </div>
                       <div className="mt-0.5 text-xs text-emerald-800">
-                        slug：<span className="font-mono">{createdSkill.slug}</span> · {createdSkill.promptCount} 条 ·{" "}
-                        {createdSkill.files?.length ?? 0} 个文件
+                        slug：<span className="font-mono">{createdSkill.slug}</span>
+                        {` · ${createdSkill.promptCount} 条 · ${createdSkill.files?.length ?? 0} 个文件`}
                       </div>
                       {createdSkill.skillDir && (
                         <div className="mt-1 break-all font-mono text-[10px] text-emerald-800/70">目录：{createdSkill.skillDir}</div>
@@ -1263,7 +1274,7 @@ export function SkillWorkshopPage() {
         {tab === "skills" && (
           <section className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-slate-900">我的 Skill 包（{skills.length}）</h2>
+              <h2 className="text-[15px] font-semibold text-slate-900">{`我的 Skill 包（${skills.length}）`}</h2>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] text-slate-400">
                   文件保存在 <span className="font-mono">%APPDATA%\PromptCraft\data\skills\</span>
@@ -1299,7 +1310,9 @@ export function SkillWorkshopPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[15px] font-semibold text-slate-900">{sk.name}</span>
+                          <span className="text-[15px] font-semibold text-slate-900" data-no-i18n>
+                            {sk.name}
+                          </span>
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">v{sk.version}</span>
                           <span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700">
                             {CATS[sk.category] ?? sk.category}
@@ -1318,12 +1331,12 @@ export function SkillWorkshopPage() {
                         </Button>
                       </div>
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">{sk.description}</p>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600" data-no-i18n>
+                      {sk.description}
+                    </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                      <span>
-                        <strong className="text-slate-800">{sk.promptCount}</strong> 条提示词
-                      </span>
-                      <span>{sk.files?.length ?? 0} 个文件</span>
+                      <span>{`${sk.promptCount} 条提示词`}</span>
+                      <span>{`${sk.files?.length ?? 0} 个文件`}</span>
                       {sk.manifest?.categories?.slice(0, 4).map((c: any) => (
                         <span key={c.name} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">
                           {CATS[c.name] ?? c.name}×{c.count}

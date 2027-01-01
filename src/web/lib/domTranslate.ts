@@ -1,191 +1,248 @@
 /**
  * 运行时界面翻译引擎（无重渲染、低开销）：
  * - 不修改组件状态、不触发 React 整树重渲染；只在语言切换/新增 DOM 时遍历文本节点与少量属性
- * - 原文保存在 WeakMap，切回中文时逐节点恢复；之后 React 更新内容时 MutationObserver 增量翻译
- * - 不翻译用户内容与代码（textarea / input / select / option / pre / code / script / style / [data-no-i18n]）
- * - 字典为短语精确匹配 + 动态拼接片段的子串替换（最长匹配优先）
+ * - 原文与译文保存在 WeakMap；切回中文时逐节点恢复；之后 React 更新内容时 MutationObserver 增量翻译
+ * - 匹配策略：整句精确匹配 → 模板匹配（词典 key 含 {0}/{1} 占位符，整句锚定）；
+ *   不做任何子串替换，避免 "条/次/行" 等短词被误塞进长句
+ * - 不翻译用户内容与代码：textarea / pre / code / script / style / svg / [data-no-i18n] 子树整体跳过；
+ *   input 不翻译 value，只翻译 placeholder/title/aria-label；select / option 的可见文案会翻译
  */
 import dict from "./zh-en.json";
 
-const DICT: Record<string, string> = dict as Record<string, string>;
+const RAW_DICT: Record<string, string> = dict as Record<string, string>;
 const ZERO_WIDTH = /[\u200b-\u200d\ufeff]/g;
+const CJK = /[\u4e00-\u9fff]/;
 
-/** 匹配优先级：按 key 长度降序缓存（子串扫描用） */
-let sortedKeys: string[] | null = null;
+/** 归一化空白后的精确词典：key 为 "折叠空白 + trim" 后的原文 */
+const EXACT: Map<string, string> = (() => {
+  const m = new Map<string, string>();
+  for (const [k, v] of Object.entries(RAW_DICT)) {
+    if (typeof v !== "string") continue;
+    const nk = norm(k);
+    if (nk && !m.has(nk)) m.set(nk, v);
+  }
+  return m;
+})();
 
-function getSortedKeys(): string[] {
-  if (sortedKeys) return sortedKeys;
-  sortedKeys = Object.keys(DICT).sort((a, b) => b.length - a.length);
-  return sortedKeys;
+interface CompiledTemplate {
+  key: string;
+  value: string;
+  regex: RegExp;
+  /** 捕获组顺序 → 占位符序号 */
+  slots: number[];
+  literalLen: number;
 }
 
-function lookup(text: string): string | undefined {
-  return DICT[text];
+/** 模板词典：key 含 {0}/{1} 等数字占位符 */
+const TEMPLATES: CompiledTemplate[] = (() => {
+  const out: CompiledTemplate[] = [];
+  for (const [k, v] of EXACT) {
+    if (!/\{\d+\}/.test(k)) continue;
+    const parts = k.split(/\{(\d+)\}/);
+    let re = "^";
+    const slots: number[] = [];
+    let literalLen = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const seg = parts[i];
+      if (i % 2 === 0) {
+        literalLen += seg.length;
+        re += escapeRegExp(seg);
+      } else {
+        slots.push(Number(seg));
+        re += "(.+?)";
+      }
+    }
+    re += "$";
+    try {
+      out.push({ key: k, value: v, regex: new RegExp(re, "s"), slots, literalLen });
+    } catch {
+      /* 忽略非法模板 */
+    }
+  }
+  // 固定文本更多（更具体）的模板优先；占位符更少优先
+  out.sort((a, b) => b.literalLen - a.literalLen || a.slots.length - b.slots.length);
+  return out;
+})();
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** 精确匹配 → 找到的译文；否则按最长片段替换（支持 "前缀：动态内容" 形式） */
-export function translateText(text: string): string {
+function norm(s: string): string {
+  return s.replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+}
+
+function fillTemplate(tpl: CompiledTemplate, groups: string[], depth: number): string {
+  return tpl.value.replace(/\{(\d+)\}/g, (_, n: string) => {
+    const idx = Number(n);
+    const pos = tpl.slots.indexOf(idx);
+    if (pos < 0) return "";
+    const raw = groups[pos] ?? "";
+    // 捕获段若仍是中文（例如标签里的中文）做有限深度递归翻译
+    return depth > 0 ? translateText(raw, depth - 1) : raw;
+  });
+}
+
+function lookupTrimmed(trimmed: string, depth: number): string | undefined {
+  const exact = EXACT.get(trimmed);
+  if (exact !== undefined) return exact;
+  for (const tpl of TEMPLATES) {
+    const m = tpl.regex.exec(trimmed);
+    if (m) return fillTemplate(tpl, m.slice(1), depth);
+  }
+  return undefined;
+}
+
+/**
+ * 翻译一段界面文案（保留首尾空白）。无中文直接返回原样。
+ * 支持：整句精确匹配、模板匹配（{0}）。
+ */
+export function translateText(text: string, depth = 2): string {
   if (!text) return text;
-  const t = text.replace(ZERO_WIDTH, "");
-  const trimmed = t.trim();
+  const cleaned = text.replace(ZERO_WIDTH, "");
+  if (!CJK.test(cleaned)) return text;
+  const trimmed = norm(cleaned);
   if (!trimmed) return text;
-  // 无中文直接返回
-  if (!/[\u4e00-\u9fff]/.test(trimmed)) return text;
-
-  // 1) 整句精确匹配（保留首尾空白）
-  const exact = lookup(trimmed);
-  if (exact !== undefined) {
-    const lead = t.slice(0, t.indexOf(trimmed[0]));
-    const tail = t.slice(t.lastIndexOf(trimmed[trimmed.length - 1]) + trimmed[trimmed.length - 1].length);
-    return lead + exact + tail;
-  }
-
-  // 2) 动态拼接形式：尝试把 key 中含有相同固定前缀/后缀的片段替换
-  // 例："共 12 条" 由模板 `${items} 条` 拼接；这里用子串贪心替换常见短语
-  let out = t;
-  const keys = getSortedKeys();
-  for (const k of keys) {
-    if (k.length < 2) continue;
-    if (!out.includes(k)) continue;
-    // 避免把完整单词中的短词误替换：仅对中文 key 直接替换（英文 key 不参与子串替换）
-    if (!/[\u4e00-\u9fff]/.test(k)) continue;
-    out = out.split(k).join(DICT[k]);
-  }
-  if (out !== t) return out;
-  return text;
+  const translated = lookupTrimmed(trimmed, depth);
+  if (translated === undefined) return text;
+  const leadLen = cleaned.length - cleaned.replace(/^\s+/, "").length;
+  const tailStart = cleaned.replace(/\s+$/, "").length;
+  const lead = cleaned.slice(0, leadLen);
+  const tail = cleaned.slice(tailStart);
+  return `${lead}${translated}${tail}`.replace(/[ \t]{2,}/g, " ");
 }
 
-const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT", "OPTION", "PRE", "CODE", "SVG", "NOSCRIPT"]);
+/** 子树内文本完全不翻译（用户内容/代码） */
+const SKIP_TEXT_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "PRE", "CODE", "SVG", "NOSCRIPT"]);
 const ATTRS = ["placeholder", "title", "aria-label"];
 
-interface OriginalStore {
-  texts: WeakMap<Text, string>;
-  attrs: WeakMap<Element, Map<string, string>>;
+interface TextRec {
+  src: string;
+  out: string;
+}
+interface AttrRec {
+  src: string;
+  out: string;
 }
 
-const store: OriginalStore = { texts: new WeakMap(), attrs: new WeakMap() };
+interface Store {
+  texts: WeakMap<Text, TextRec>;
+  attrs: WeakMap<Element, Map<string, AttrRec>>;
+}
+
+const store: Store = { texts: new WeakMap(), attrs: new WeakMap() };
 let activeLang: "zh-CN" | "en" = "zh-CN";
 let observer: MutationObserver | null = null;
 let scheduled = false;
 let pendingRoots: Set<Node> = new Set();
-let translating = false;
+let savedTitle: string | null = null;
 
-function shouldSkipElement(el: Element | null): boolean {
-  let cur: Element | null = el;
-  while (cur) {
-    if (SKIP_TAGS.has(cur.tagName)) return true;
-    if (cur.hasAttribute && cur.hasAttribute("data-no-i18n")) return true;
-    cur = cur.parentElement;
-  }
-  return false;
-}
-
-function translateTextNode(node: Text): void {
-  if (shouldSkipElement(node.parentElement)) return;
-  if (translating) return;
+function translateTextNode(node: Text, noI18n: boolean): void {
+  const parent = node.parentElement;
+  if (parent && parent.isContentEditable) return;
   const cur = node.nodeValue ?? "";
-  const saved = store.texts.get(node);
+  const rec = store.texts.get(node);
+
   if (activeLang === "zh-CN") {
-    if (saved !== undefined && cur !== saved) {
-      translating = true;
-      try {
-        node.nodeValue = saved;
-      } finally {
-        translating = false;
-      }
+    if (rec) {
+      if (cur === rec.out && cur !== rec.src) node.nodeValue = rec.src;
       store.texts.delete(node);
     }
     return;
   }
-  // 英文模式：若节点内容与上次原文不同（React 写入新中文），更新原文并翻译
-  const original = saved !== undefined && cur === translateText(saved) ? saved : cur;
-  if (!/[\u4e00-\u9fff]/.test(original)) return;
-  const translated = translateText(original);
-  if (translated === original) return;
-  store.texts.set(node, original);
-  if (cur !== translated) {
-    translating = true;
-    try {
-      node.nodeValue = translated;
-    } finally {
-      translating = false;
+  if (noI18n) return;
+  if (rec) {
+    if (cur === rec.out) return; // 已是译文
+    if (cur === rec.src) {
+      node.nodeValue = rec.out; // React 写回同一份中文原文：重新应用译文
+      return;
     }
+    store.texts.delete(node); // 内容变了，按新内容处理
   }
+  if (!CJK.test(cur)) return;
+  const out = translateText(cur);
+  if (out === cur) return;
+  store.texts.set(node, { src: cur, out });
+  node.nodeValue = out;
 }
 
-function translateAttrs(el: Element): void {
-  if (shouldSkipElement(el)) return;
+function translateAttrs(el: Element, noI18n: boolean): void {
+  if (noI18n && activeLang === "en") return;
+  let m = store.attrs.get(el);
   for (const a of ATTRS) {
     const val = el.getAttribute(a);
-    if (!val || !/[\u4e00-\u9fff]/.test(val)) continue;
-    let m = store.attrs.get(el);
+    const rec = m?.get(a);
+    if (activeLang === "zh-CN") {
+      if (rec) {
+        if (val === rec.out && val !== rec.src) el.setAttribute(a, rec.src);
+        m!.delete(a);
+      }
+      continue;
+    }
+    if (val === null || !CJK.test(val)) continue;
+    if (rec) {
+      if (val === rec.out) continue;
+      if (val === rec.src) {
+        el.setAttribute(a, rec.out);
+        continue;
+      }
+      m!.delete(a);
+    }
+    const out = translateText(val);
+    if (out === val) continue;
     if (!m) {
       m = new Map();
       store.attrs.set(el, m);
     }
-    if (activeLang === "zh-CN") {
-      const saved = m.get(a);
-      if (saved !== undefined && val !== saved) {
-        translating = true;
-        try {
-          el.setAttribute(a, saved);
-        } finally {
-          translating = false;
-        }
-      }
-      continue;
-    }
-    const original = m.get(a);
-    if (original === undefined) m.set(a, val);
-    const src = m.get(a)!;
-    const translated = translateText(src);
-    if (translated !== src) {
-      translating = true;
-      try {
-        el.setAttribute(a, translated);
-      } finally {
-        translating = false;
-      }
-    }
+    m.set(a, { src: val, out });
+    el.setAttribute(a, out);
+  }
+}
+
+interface WalkCtx {
+  skipText: boolean;
+  noI18n: boolean;
+}
+
+function walkNode(node: Node, ctx: WalkCtx): void {
+  if (node.nodeType === 3) {
+    if (!ctx.skipText) translateTextNode(node as Text, ctx.noI18n);
+    return;
+  }
+  if (node.nodeType === 1) {
+    const el = node as Element;
+    const noI18n = ctx.noI18n || el.hasAttribute("data-no-i18n");
+    const skipText = ctx.skipText || SKIP_TEXT_TAGS.has(el.tagName);
+    if (!skipText) translateAttrs(el, noI18n);
+    const childCtx: WalkCtx = { skipText, noI18n };
+    for (let c = el.firstChild; c; c = c.nextSibling) walkNode(c, childCtx);
+    return;
+  }
+  if (node.nodeType === 9 || node.nodeType === 11) {
+    for (let c = node.firstChild; c; c = c.nextSibling) walkNode(c, ctx);
   }
 }
 
 function walk(root: Node): void {
-  if (root.nodeType === 3) {
-    translateTextNode(root as Text);
-    return;
-  }
-  if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
-  if (root.nodeType === 1) {
-    const el = root as Element;
-    if (SKIP_TAGS.has(el.tagName)) return;
-    if (el.hasAttribute && el.hasAttribute("data-no-i18n")) return;
-    translateAttrs(el);
-  }
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  let n: Node | null = walker.nextNode();
-  while (n) {
-    if (n.nodeType === 3) translateTextNode(n as Text);
-    else if (n.nodeType === 1) {
-      const el = n as Element;
-      if (!SKIP_TAGS.has(el.tagName)) translateAttrs(el);
-    }
-    n = walker.nextNode();
-  }
+  walkNode(root, { skipText: false, noI18n: false });
 }
 
 function flush(): void {
   scheduled = false;
-  if (activeLang === "en") {
-    for (const r of pendingRoots) {
-      try {
-        walk(r);
-      } catch {
-        /* ignore */
-      }
+  if (activeLang !== "en") {
+    pendingRoots = new Set();
+    return;
+  }
+  const roots = pendingRoots;
+  pendingRoots = new Set();
+  for (const r of roots) {
+    try {
+      if (r.nodeType !== 9 && !r.isConnected) continue;
+      walk(r);
+    } catch {
+      /* ignore */
     }
   }
-  pendingRoots = new Set();
 }
 
 function schedule(root: Node): void {
@@ -199,9 +256,8 @@ function schedule(root: Node): void {
 }
 
 function ensureObserver(): void {
-  if (observer) return;
+  if (observer || typeof document === "undefined" || !document.body) return;
   observer = new MutationObserver((mutations) => {
-    if (translating) return;
     if (activeLang !== "en") return;
     for (const m of mutations) {
       if (m.type === "childList") {
@@ -222,20 +278,31 @@ function ensureObserver(): void {
   });
 }
 
-/** 应用界面语言（由 prefs.ts 调用；切换时仅做一次 DOM 遍历） */
+function applyTitle(lang: "zh-CN" | "en"): void {
+  try {
+    if (lang === "en") {
+      if (savedTitle === null) savedTitle = document.title;
+      const out = translateText(savedTitle);
+      if (out && out !== document.title) document.title = out;
+    } else if (savedTitle !== null) {
+      document.title = savedTitle;
+      savedTitle = null;
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 应用界面语言（切换时仅做一次 DOM 遍历；同语言重复调用为幂等） */
 export function applyUiLanguage(lang: "zh-CN" | "en"): void {
   if (typeof document === "undefined" || !document.body) return;
-  if (activeLang === lang) return;
+  const changed = activeLang !== lang;
   activeLang = lang;
-  // 语言切换时清空增量队列，直接全量遍历一次
+  if (!changed) return;
   pendingRoots = new Set();
-  if (lang === "en") {
-    ensureObserver();
-    walk(document.body);
-  } else {
-    // 恢复所有已翻译节点
-    walk(document.body);
-  }
+  ensureObserver();
+  walk(document.body);
+  applyTitle(lang);
   try {
     document.documentElement.setAttribute("lang", lang);
   } catch {
@@ -243,11 +310,21 @@ export function applyUiLanguage(lang: "zh-CN" | "en"): void {
   }
 }
 
-/** 供动态内容（如 toast）使用：在英文模式返回译文 */
+/** 供动态内容（toast、title 计算等）使用：英文模式返回译文 */
 export function trText(text: string, lang: "zh-CN" | "en"): string {
   return lang === "en" ? translateText(text) : text;
 }
 
 export function getUiLanguage(): "zh-CN" | "en" {
   return activeLang;
+}
+
+/** 重置翻译器内部状态（仅测试使用） */
+export function resetTranslatorForTest(): void {
+  pendingRoots = new Set();
+  scheduled = false;
+  activeLang = "zh-CN";
+  store.texts = new WeakMap();
+  store.attrs = new WeakMap();
+  savedTitle = null;
 }

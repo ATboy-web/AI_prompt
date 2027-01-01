@@ -478,6 +478,17 @@ test("抓取管线：内置语料、本地 HTTP 夹具（JSON/HTML/sitemap/Markd
 test("Skill 制作：预览选题、创建（显式 id / 筛选器）、文件落盘、SKILL.md 内容、ZIP 下载与 ZIP 结构、重建、删除", async () => {
   // 准备若干提示词（内置 + 抓取）
   await req(ts.base, "POST", "/api/library/seed-builtin", {});
+  // includeCorpus=true：把精编模板与开源语料一并装载（内置精编模板 150 条、带摘要与质量分）
+  let seedAll = await req(ts.base, "POST", "/api/library/seed-builtin", { includeCorpus: true });
+  assert.equal(seedAll.status, 200);
+  assert.ok(seedAll.body.added >= 600, `added=${seedAll.body.added}`);
+  const tpl = (await req(ts.base, "GET", "/api/library?source=builtin&limit=200&sort=quality")).body;
+  const tplItem = tpl.items.find((i: any) => i.sourceSite === "内置精编模板");
+  assert.ok(tplItem, "应存在来源为「内置精编模板」的条目");
+  assert.ok(tplItem.summary.length >= 8 && tplItem.qualityScore >= 80);
+  // 再次 includeCorpus 装载不重复
+  seedAll = await req(ts.base, "POST", "/api/library/seed-builtin", { includeCorpus: true });
+  assert.equal(seedAll.body.added, 0);
   const lib = (await req(ts.base, "GET", "/api/library?limit=100")).body;
   const picked = lib.items.slice(0, 8).map((i: any) => i.id);
 

@@ -1,17 +1,14 @@
-/** 主题与语言偏好（localStorage 持久化；深色模式通过 html.dark 类 + dark.css 覆盖浅色工具类） */
+/** 主题偏好（localStorage 持久化；深色模式通过 html.dark 类 + dark.css 覆盖浅色工具类）。界面语言状态统一由 i18n.ts 的 useLang 管理，此处仅做启动初始化。 */
 import { create } from "zustand";
 import { lsGet, lsSet } from "./storage";
-import { useLang, initLanguage } from "./i18n";
-import { applyUiLanguage } from "./domTranslate";
+import { initLanguage } from "./i18n";
 
 export type ThemeMode = "light" | "dark" | "system";
-export type UiLang = "zh-CN" | "en";
+export type { UiLang } from "./i18n";
 
 interface PrefState {
   theme: ThemeMode;
-  lang: UiLang;
   setTheme: (t: ThemeMode) => void;
-  setLang: (l: UiLang) => void;
   resolvedTheme: () => "light" | "dark";
 }
 
@@ -38,33 +35,13 @@ const initialTheme: ThemeMode = (() => {
   const v = lsGet<ThemeMode>("pc.theme", "system");
   return v === "light" || v === "dark" || v === "system" ? v : "system";
 })();
-const initialLang: UiLang = (() => {
-  const v = lsGet<UiLang>("pc.lang", "zh-CN");
-  return v === "en" ? "en" : "zh-CN";
-})();
 
 export const usePrefs = create<PrefState>((set, get) => ({
   theme: initialTheme,
-  lang: initialLang,
   setTheme(t) {
     lsSet("pc.theme", t);
     applyTheme(t);
     set({ theme: t });
-  },
-  setLang(l) {
-    lsSet("pc.lang", l);
-    try {
-      document.documentElement.setAttribute("lang", l);
-    } catch {
-      /* ignore */
-    }
-    try {
-      useLang.setState({ lang: l });
-      applyUiLanguage(l);
-    } catch {
-      /* ignore */
-    }
-    set({ lang: l });
   },
   resolvedTheme() {
     const t = get().theme;
@@ -82,7 +59,6 @@ export function initTheme(): void {
     /* ignore */
   }
   try {
-    document.documentElement.setAttribute("lang", usePrefs.getState().lang);
     window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
       if (usePrefs.getState().theme === "system") applyTheme("system");
     });

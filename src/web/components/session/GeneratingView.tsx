@@ -126,7 +126,7 @@ export function GeneratingView({
                 <span>联网搜索失败，已跳过外部资料继续生成</span>
               ) : search.status === "done" ? (
                 <span>
-                  联网搜索完成：参考 {search.sourcesCount ?? search.resultsCount} 条外部资料（{search.queries.slice(0, 2).join("、")}…）
+                  {`联网搜索完成：参考 ${search.sourcesCount ?? search.resultsCount} 条外部资料（${search.queries.slice(0, 2).join("、")}…）`}
                 </span>
               ) : (
                 <span>
@@ -161,7 +161,7 @@ export function GeneratingView({
                   <div className="h-3 w-11/12 rounded bg-slate-200/80" />
                   <div className="h-3 w-3/4 rounded bg-slate-200/80" />
                 </div>
-                <span className="sr-only">模块 {i + 1} 占位</span>
+                <span className="sr-only">{`模块 ${i + 1} 占位`}</span>
               </div>
             ))}
             {elapsedMs > 15000 && <div className="text-xs text-amber-600">首次生成较慢，若超过 15 秒首字超时会自动重试一次…</div>}
@@ -181,7 +181,7 @@ export function GeneratingView({
                 <div key={idx} className="rounded-xl border border-slate-200 bg-white p-3.5 animate-fade-in">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-slate-900">{m.title}</span>
-                    <span className="shrink-0 text-[11px] text-slate-400">{m.body.replace(/\s/g, "").length} 字</span>
+                    <span className="shrink-0 text-[11px] text-slate-400">{`${m.body.replace(/\s/g, "").length} 字`}</span>
                   </div>
                   <pre
                     className={`whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-slate-700 ${isLast ? "stream-cursor" : ""}`}

@@ -195,16 +195,15 @@ export function CompareModal({
                     ) : (
                       <>
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">已修改</span>
-                        <span className="text-[11px] font-normal text-emerald-700">+{added} 行</span>
-                        <span className="text-[11px] font-normal text-red-600">-{removed} 行</span>
+                        <span className="text-[11px] font-normal text-emerald-700">{`+${added} 行`}</span>
+                        <span className="text-[11px] font-normal text-red-600">{`-${removed} 行`}</span>
                         {(() => {
                           const det = data.summary?.details?.find((x) => x.key === m.key);
                           if (!det) return null;
                           return (
                             <>
                               <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-normal text-slate-600">
-                                字数 {det.charsBase} → {det.charsTarget}（{det.charDelta >= 0 ? "+" : ""}
-                                {det.charDelta}）
+                                {`字数 ${det.charsBase} → ${det.charsTarget}（${det.charDelta >= 0 ? "+" : ""}${det.charDelta}）`}
                               </span>
                               {det.kinds.map((k) => (
                                 <span key={k} className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-normal text-amber-800">
