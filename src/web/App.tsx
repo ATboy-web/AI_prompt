@@ -1,18 +1,32 @@
 /** 根组件：路由、ErrorBoundary、全局 Toast 与设置抽屉 */
-import React, { Component, useEffect, useState } from "react";
+import React, { Component, Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import { Toaster, Button } from "./components/common";
+import { Toaster, Button, Spinner } from "./components/common";
 import { SettingsDrawer } from "./components/settings/SettingsDrawer";
 import { HelpCenter } from "./components/help/HelpCenter";
 import { AutoTourOnce, GuidedTour } from "./components/help/GuidedTour";
 import { HomePage } from "./pages/HomePage";
-import { SessionPage } from "./pages/SessionPage";
-import { LibraryPage } from "./pages/LibraryPage";
-import { SkillWorkshopPage } from "./pages/SkillWorkshopPage";
 import { IconAlert, IconSparkle, IconGlobe } from "./components/Icons";
 import { usePrefs, nextTheme } from "./lib/prefs";
 import { useI18n, useLang } from "./lib/i18n";
 import { useUiStore } from "./lib/uiStore";
+
+// 非首页路由按需加载，减小首屏主包体积（首页保持同步加载）
+const SessionPage = lazy(() => import("./pages/SessionPage").then((m) => ({ default: m.SessionPage })));
+const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
+const SkillWorkshopPage = lazy(() => import("./pages/SkillWorkshopPage").then((m) => ({ default: m.SkillWorkshopPage })));
+
+function RouteFallback() {
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center gap-2 bg-slate-50 text-sm text-slate-500"
+      role="status"
+      aria-live="polite"
+    >
+      <Spinner size={18} className="text-brand-600" /> 加载中…
+    </div>
+  );
+}
 
 class ErrorBoundary extends Component<{ children: React.ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
@@ -54,15 +68,17 @@ function AppShell() {
   const settingsOpen = useUiStore((s) => s.settingsOpen);
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900" data-ui-lang={useLang((s) => s.lang)}>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/s/:sessionId" element={<SessionPage />} />
-        <Route path="/s/:sessionId/compare" element={<SessionPage forceCompare />} />
-        <Route path="/s/:sessionId/runs" element={<SessionPage forceRunPanel />} />
-        <Route path="/library" element={<LibraryPage />} />
-        <Route path="/skills" element={<SkillWorkshopPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/s/:sessionId" element={<SessionPage />} />
+          <Route path="/s/:sessionId/compare" element={<SessionPage forceCompare />} />
+          <Route path="/s/:sessionId/runs" element={<SessionPage forceRunPanel />} />
+          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/skills" element={<SkillWorkshopPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
       {settingsOpen && <SettingsDrawer />}
       <HelpCenter />
       <GuidedTour />

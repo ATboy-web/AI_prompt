@@ -113,7 +113,7 @@ export function AboutSection() {
       {upd && (
         <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600" aria-live="polite">
           {upd.state === "disabled" && <span>{`自动更新：未启用（${upd.reason ?? "当前环境不支持"}）。`}</span>}
-          {upd.state === "idle" && <span>{`自动更新：就绪（当前 v${upd.currentVersion || health?.version || "1.4.1"}）。`}</span>}
+          {upd.state === "idle" && <span>{`自动更新：就绪（当前 v${upd.currentVersion || health?.version || "1.4.2"}）。`}</span>}
           {upd.state === "checking" && <span>自动更新：正在检查新版本…</span>}
           {upd.state === "not-available" && <span>{`自动更新：已是最新版本（v${upd.currentVersion}）。`}</span>}
           {upd.state === "available" && (

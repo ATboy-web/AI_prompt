@@ -1,7 +1,7 @@
 /** 常量与槽位目录（§7.1、§7.2、§7.3） */
 import type { ModuleKey } from "./structure";
 
-export const APP_VERSION = "1.4.1";
+export const APP_VERSION = "1.4.2";
 export const APP_NAME = "提示词工坊 PromptCraft";
 
 export const LIMITS = {
