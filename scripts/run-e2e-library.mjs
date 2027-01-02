@@ -1,4 +1,4 @@
-/** 运行提示词库与 Skill 工坊端到端 UI 检查（含真实站点抓取校验） */
+/** 运行提示词库与 Skill 工坊端到端 UI 检查（默认含真实站点抓取校验；传 --offline 时只跑离线部分） */
 import { build } from "esbuild";
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -7,6 +7,7 @@ import { resolveElectronBin } from "./ensure-electron.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const electronBin = resolveElectronBin(root);
+const offline = process.argv.includes("--offline");
 
 async function run(entries) {
   let code = 0;
@@ -31,7 +32,6 @@ async function run(entries) {
   process.exit(code);
 }
 
-run([
-  ["scripts/e2e-library.ts", "e2e-library.cjs"],
-  ["scripts/e2e-live-crawl.ts", "e2e-live-crawl.cjs"],
-]);
+const entries = [["scripts/e2e-library.ts", "e2e-library.cjs"]];
+if (!offline) entries.push(["scripts/e2e-live-crawl.ts", "e2e-live-crawl.cjs"]);
+run(entries);

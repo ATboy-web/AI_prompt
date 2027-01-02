@@ -1,7 +1,7 @@
 {
   "name": "promptcraft",
   "productName": "PromptCraft",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "提示词工坊 PromptCraft —— 本地优先的 AI 提示词工作台",
   "private": true,
   "author": "PromptCraft Team",
@@ -29,7 +29,8 @@
     "dist:all": "npm run build && electron-builder --win nsis --x64 && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs && node scripts/make-portable-zip.mjs",
     "dist:portable-fast": "npm run build && electron-builder --win --dir --x64 && node scripts/make-portable-fast.mjs",
     "e2e:ci": "node scripts/run-e2e-ui.mjs && node scripts/run-e2e-library.mjs",
-    "smoke:exe": "node scripts/smoke-exe.mjs"
+    "smoke:exe": "node scripts/smoke-exe.mjs",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

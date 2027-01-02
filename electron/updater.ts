@@ -7,6 +7,7 @@ import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import { autoUpdater } from "electron-updater";
 import fs from "node:fs";
 import path from "node:path";
+import { isValidUpdateConfig } from "../src/shared/updateConfig";
 
 export type UpdateStatus =
   | { state: "disabled"; reason: string }
@@ -56,9 +57,7 @@ export function isUpdaterSupported(): boolean {
     const resDir = process.resourcesPath;
     const yml = path.join(resDir, "app-update.yml");
     if (!fs.existsSync(yml)) return false;
-    const text = fs.readFileSync(yml, "utf8");
-    if (/promptcraft\.local|example\.com/i.test(text)) return false;
-    if (!/\bprovider:\s*(github|generic)\b/i.test(text)) return false;
+    if (!isValidUpdateConfig(fs.readFileSync(yml, "utf8"))) return false;
   } catch {
     return false;
   }

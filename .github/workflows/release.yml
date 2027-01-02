@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3（支持 SHA-256 仓库）
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: 校验 tag 与 package.json 版本一致
+        shell: pwsh
+        run: |
+          $ver = (node -p "require('./package.json').version").Trim()
+          $tag = "${{ github.ref_name }}"
+          if ($tag -ne "v$ver") { throw "tag $tag 与 package.json 版本 v$ver 不一致" }
+      - run: npm ci
+      - name: 准备 Electron 运行时（新版 npm 默认跳过依赖安装脚本）
+        run: node node_modules/electron/install.js
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - name: 打包安装版 / 单文件免安装版 / ZIP 绿色包
+        shell: pwsh
+        run: |
+          npx electron-builder --win nsis --x64 --publish never -c.electronDist=node_modules/electron/dist
+          npx electron-builder --win --dir --x64 --publish never -c.electronDist=node_modules/electron/dist
+          node scripts/make-portable-fast.mjs
+          node scripts/make-portable-zip.mjs
+      - name: 冒烟检查安装版（静默安装 → /api/health → 卸载）
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release -Filter "PromptCraft-Setup-*.exe" | Select-Object -First 1
+          $dir = Join-Path $env:TEMP "pc-release-install"
+          if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S", "/D=$dir" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
+          $ver = (node -p "require('./package.json').version").Trim()
+          node scripts/smoke-exe.mjs (Join-Path $dir "PromptCraft.exe") --expect-version $ver --port 3997 --wait 90000 --check-seed 600
+          $un = Get-ChildItem $dir -Filter "Uninstall*.exe" | Select-Object -First 1
+          if ($un) { Start-Process -FilePath $un.FullName -ArgumentList "/S" -Wait }
+          Start-Sleep -Seconds 2
+          if (Test-Path $dir) { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
+      - name: 创建 / 更新 GitHub Release 并上传资产
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $files = @(
+            (Join-Path "release" "latest.yml"),
+            (Get-ChildItem release -Filter "PromptCraft-Setup-*.exe" | Select-Object -First 1).FullName,
+            (Get-ChildItem release -Filter "PromptCraft-Setup-*.exe.blockmap" | Select-Object -First 1).FullName,
+            (Get-ChildItem release -Filter "PromptCraft-Portable-*.exe" | Select-Object -First 1).FullName,
+            (Get-ChildItem release -Filter "PromptCraft-Portable-*-win-x64.zip" | Select-Object -First 1).FullName
+          )
+          foreach ($f in $files) { if (-not $f -or -not (Test-Path $f)) { throw "缺少发布文件：$f" } }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "提示词工坊 PromptCraft $tag" --generate-notes
+          }
+          foreach ($f in $files) { gh release upload $tag $f --clobber }
+          gh release view $tag --json tagName,assets --jq "{tag: .tagName, assets: [.assets[].name]}"
