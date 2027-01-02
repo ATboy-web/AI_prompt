@@ -40,8 +40,8 @@ jobs:
       - name: 打包安装版 / 单文件免安装版 / ZIP 绿色包
         shell: pwsh
         run: |
-          npx electron-builder --win nsis --x64 --publish never -c.electronDist=node_modules/electron/dist
-          npx electron-builder --win --dir --x64 --publish never -c.electronDist=node_modules/electron/dist
+          npx electron-builder --win nsis --x64 --publish never
+          npx electron-builder --win --dir --x64 --publish never
           node scripts/make-portable-fast.mjs
           node scripts/make-portable-zip.mjs
       - name: 冒烟检查安装版（静默安装 → /api/health → 卸载）
