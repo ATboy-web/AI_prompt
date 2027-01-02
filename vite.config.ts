@@ -2,14 +2,16 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 
+const rootDir = import.meta.dirname;
+
 export default defineConfig({
-  root: path.resolve(__dirname, "src/web"),
+  root: path.resolve(rootDir, "src/web"),
   base: "./",
   plugins: [react()],
   resolve: {
     alias: {
-      "@shared": path.resolve(__dirname, "src/shared"),
-      "@web": path.resolve(__dirname, "src/web"),
+      "@shared": path.resolve(rootDir, "src/shared"),
+      "@web": path.resolve(rootDir, "src/web"),
     },
   },
   server: {
@@ -27,7 +29,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: path.resolve(__dirname, "dist/web"),
+    outDir: path.resolve(rootDir, "dist/web"),
     emptyOutDir: true,
     target: "chrome120",
     sourcemap: false,

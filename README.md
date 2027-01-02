@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml/badge.svg)](https://github.com/ATboy-web/AI_prompt/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v1.4.2-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
+[![Version](https://img.shields.io/badge/version-v1.4.3-blue.svg)](https://github.com/ATboy-web/AI_prompt/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6.svg)](#1-快速开始最终用户)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](#5-开发与构建命令)
 
@@ -14,10 +14,10 @@
 
 ## 1. 快速开始（最终用户）
 
-- 安装包：`release/PromptCraft-Setup-1.4.2.exe`（Windows 10 1809+ / Windows 11，x64，约 118 MB）
+- 安装包：`release/PromptCraft-Setup-1.4.3.exe`（Windows 10 1809+ / Windows 11，x64，约 118 MB）
 - 免安装版（任选其一）：
-  - 单文件免安装（快速启动缓存版）：`release/PromptCraft-Portable-1.4.2.exe`（约 152 MB，双击即可运行，无需安装或管理员权限）
-  - 解压即用 ZIP 绿色包：`release/PromptCraft-Portable-1.4.2-win-x64.zip`（约 156 MB，解压到任意可写目录，双击 `PromptCraft.exe`）
+  - 单文件免安装（快速启动缓存版）：`release/PromptCraft-Portable-1.4.3.exe`（约 152 MB，双击即可运行，无需安装或管理员权限）
+  - 解压即用 ZIP 绿色包：`release/PromptCraft-Portable-1.4.3-win-x64.zip`（约 156 MB，解压到任意可写目录，双击 `PromptCraft.exe`）
 - 双击安装（可选择安装目录，默认创建桌面快捷方式「提示词工坊」与开始菜单项），安装后自动启动。
 - 首次使用：**无需配置任何 API Key**，应用默认使用「内置离线引擎」，分析/追问/生成/修改/试跑/回归与提示词库（首次启动自动装载 619 条离线内容：10 条内置示例 + 150 条精编模板 + 459 条开源语料）全部可用、不联网不产生费用。需要更高质量的生成效果时：右上角「模型设置（可选）」→ 供应商预设 → 填写 Base URL / 模型名 / API Key → 测试连接 → 保存。支持 DeepSeek、通义千问（兼容模式）、Kimi、OpenAI、Anthropic、Ollama（本地免 Key）以及任意 OpenAI 兼容网关。
 - 联网搜索（可选）：设置 →「联网搜索」→ 选择 Tavily / Brave / SerpAPI / SearXNG（自建）/ 自定义搜索代理 → 测试搜索 → 保存并「设为启用」；之后在首页或结果页打开会话级「联网搜索」开关即可。
@@ -104,15 +104,15 @@ npm run typecheck      # TypeScript 类型检查（前后端 + electron + 测试
 npm test               # 单元 + 集成测试（104 项，全部离线，内置离线引擎与 Mock 搜索）
 npm run build          # 构建：dist/web（前端）、dist/server、dist/electron、dist/templates
 npm start              # 以生产构建启动 Electron
-npm run dist           # 构建 + 一键生成 Windows NSIS 安装程序（release/PromptCraft-Setup-1.4.2.exe）
-npm run dist:portable-fast  # 构建 + 生成快速启动单文件免安装程序（release/PromptCraft-Portable-1.4.2.exe）
-npm run dist:portable-zip  # 构建 + 生成解压即用 ZIP 绿色包（release/PromptCraft-Portable-1.4.2-win-x64.zip）
+npm run dist           # 构建 + 一键生成 Windows NSIS 安装程序（release/PromptCraft-Setup-1.4.3.exe）
+npm run dist:portable-fast  # 构建 + 生成快速启动单文件免安装程序（release/PromptCraft-Portable-1.4.3.exe）
+npm run dist:portable-zip  # 构建 + 生成解压即用 ZIP 绿色包（release/PromptCraft-Portable-1.4.3-win-x64.zip）
 npm run dist:all       # 一次生成安装版 + 单文件免安装版 + ZIP 绿色包
 npm run dist:dir       # 仅生成解包目录（release/win-unpacked）
 npm run e2e:ui         # Electron 界面端到端检查（52 项，含引导/帮助中心/语言切换）
 npm run e2e:library    # 提示词库与 Skill 工坊端到端检查（含真实来源抓取）
 npm run e2e:ci         # 连续运行两套 E2E（CI 使用）
-npm run smoke:exe -- release/PromptCraft-Setup-1.4.2.exe --expect-version 1.4.1  # 启动打包产物做健康检查
+npm run smoke:exe -- release/PromptCraft-Setup-1.4.3.exe --expect-version 1.4.1  # 启动打包产物做健康检查
 npm audit --omit=dev   # 生产依赖安全审计（当前 0 漏洞）
 ```
 
@@ -245,6 +245,15 @@ $env:MOCK_LLM="1"; $env:MOCK_SEARCH="1"; Start-Process -FilePath "C:\Program Fil
 | CI 稳定性 | `e2e:library` 支持 `--offline` 跳过真实站点抓取；PR CI 只跑离线词库 E2E，主分支/手动运行完整版本，降低外部网络导致的偶发失败。 |
 | 发布自动化 | 新增 `.github/workflows/release.yml`：推送 `v*` tag 自动校验版本一致性、测试、构建安装包/免安装版/绿色包、安装版冒烟，并创建/更新 GitHub Release 上传资产（含 `latest.yml` 与 `.blockmap`，支撑自动更新）。 |
 | 版本与治理 | 新增 `scripts/bump-version.mjs`（`npm run version:bump -- x.y.z`）统一更新所有版本引用；新增 `.github/dependabot.yml`、`CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`；`.gitignore` 忽略 `coverage/`。 |
+
+## 9.9 v1.4.3 依赖与构建升级
+
+| 主题 | 内容 |
+|---|---|
+| 构建工具 | Vite 8.4.6 + @vitejs/plugin-react 6.4.0；`package.json` 增加 `type: module`、`vite.config.ts` 改用 `import.meta.dirname`，消除构建告警；服务端 `generationService` 中最后一处 `require()` 改为静态导入 |
+| 依赖更新 | zustand 5.1.1、esbuild 0.28.2、tsx 4.23.18、typescript-eslint 8.79.0、eslint-plugin-react-hooks 7.1.1（electron 保持 45.8.2） |
+| CI Actions | checkout v7.0.1 / setup-node v7.2.0 / upload-artifact v7.0.2（固定 SHA） |
+| Dependabot | 忽略 tailwindcss 与 eslint 的主版本升级（分别受 v4 配置迁移与 eslint-plugin-react peer 限制），其余自动更新合并处理 |
 
 ## 10. 测试与验证
 

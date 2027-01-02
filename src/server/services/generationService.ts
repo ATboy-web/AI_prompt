@@ -25,7 +25,7 @@ import {
 } from "../llm/promptAssembler";
 import { resolveModelConfig, isConfigUsable, persistableModelConfigId } from "./settingsService";
 import { getBrief, getSessionRow, transition, writeMessage } from "./sessionService";
-import { createVersion, getLatestVersion } from "./versionService";
+import { createVersion, getLatestVersion, sessionRowToPublic } from "./versionService";
 import { logApiCall, getPricing, estimateCost, normalizeUsage } from "../usage/usage";
 import { searchForSession, rowToSearchRun } from "../search/searchService";
 import { LlmError, type LlmConfigInternal } from "../llm/types";
@@ -820,8 +820,6 @@ function mergeWarnings(a: WarningItem[], b: WarningItem[]): WarningItem[] {
 function getSessionRowPublic(ctx: AppContext, sessionId: string): any {
   const row = ctx.db.get<any>("SELECT * FROM sessions WHERE id = ?", sessionId);
   if (!row) return null;
-  // 延迟导入避免循环
-  const { sessionRowToPublic } = require("./versionService");
   return sessionRowToPublic(row, ctx);
 }
 

@@ -13,6 +13,15 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # Tailwind 4 为破坏性配置迁移（PostCSS 插件与工具类变更），待单独迁移后再放开
+      - dependency-name: tailwindcss
+        update-types:
+          - version-update:semver-major
+      # eslint-plugin-react 尚未支持 ESLint 10（peer 最大 ^9.7），待上游兼容后放开
+      - dependency-name: eslint
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:
