@@ -2,6 +2,15 @@
 
 本项目版本号遵循语义化版本（`主版本.次版本.修订号`）；桌面安装包/免安装版的版本号与 `package.json`、`src/shared/constants.ts`、GitHub Release tag 保持一致。
 
+## v1.4.3
+
+**依赖大版本升级与 CI 治理**
+
+- 升级 Vite 8.4.6 与 @vitejs/plugin-react 6.4.0（同步升级 vite 配置适配 import.meta.dirname）；package.json 增加 `"type": "module"` 并将服务端遗留的 `require()` 改为静态导入，构建告警清零。
+- 依赖更新：zustand 5.1.1、esbuild 0.28.2、tsx 4.23.18、typescript-eslint 8.79.0、eslint-plugin-react-hooks 7.1.1（electron 保持 45.8.2）。
+- GitHub Actions 升级：actions/checkout v7.0.1、actions/setup-node v7.2.0、actions/upload-artifact v7.0.2（均固定 SHA）。
+- Dependabot 配置：忽略 Tailwind 4 与 ESLint 10 的破坏性主版本升级，待单独迁移后再放开。
+
 ## v1.4.2
 
 **体验、可靠性与发布工程**
